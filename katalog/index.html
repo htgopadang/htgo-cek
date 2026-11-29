@@ -293,6 +293,22 @@
   .isian input::placeholder { color: #A3A9B3; font-weight: 500; }
   .isian:has(input.salah) { border-color: #DC2626; background: #FEF2F2; }
   .isian input.salah::placeholder { color: #E3A0A0; }
+  .pil.dua button small { display: block; font-size: 11px; font-weight: 600; opacity: .75; margin-top: 1px; }
+  .jarak.ada { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; padding: 10px; background: #fff; }
+  .jarak.ada > div { border-radius: 12px; padding: 9px 12px; background: var(--latar); }
+  .jarak.ada small { display: block; font-size: 11.5px; color: var(--abu); font-weight: 600; }
+  .jarak.ada b { font-size: 18px; font-weight: 800; color: var(--navy2); letter-spacing: -.01em; }
+  .jarak.ada .jr-ongkir { background: var(--kuning); animation: masuk .4s var(--pegas); }
+  .jarak.ada .jr-ongkir small { color: #7A5A00; }
+  .rk-ongkir { display: flex; align-items: center; gap: 10px; background: var(--latar); border: 1.5px dashed #CBD0D8; border-radius: 14px; padding: 9px 12px; margin-bottom: 10px; font-size: 13px; color: var(--abu2); }
+  .rk-ongkir.ada { background: var(--kuning-muda); border: 1.5px solid var(--kuning); color: var(--navy2); animation: masuk .4s var(--pegas); }
+  .rk-ongkir svg { width: 22px; height: 22px; flex: none; color: var(--navy); }
+  .rk-ongkir span { flex: 1; font-weight: 600; line-height: 1.3; }
+  .rk-ongkir em { display: block; font-style: normal; font-size: 11.5px; color: var(--abu); font-weight: 600; }
+  .rk-ongkir b { font-size: 17px; font-weight: 800; color: var(--navy2); white-space: nowrap; }
+  .rk-ongkir .tandai { border: 0; background: var(--navy); color: var(--kuning); font: inherit; font-size: 12.5px; font-weight: 800; border-radius: 10px; padding: 7px 11px; cursor: pointer; }
+  .spesial { display: inline-flex; align-items: center; gap: 6px; font-size: 19px; color: var(--navy2); }
+  .spesial::before { content: '★'; color: var(--kuning); font-size: 18px; }
   .dorong { margin-top: 16px; display: flex; gap: 12px; align-items: center; background: var(--kuning-muda); border-radius: 16px; padding: 12px 12px 12px 14px; animation: masuk .4s var(--pegas); }
   .dorong .tx { flex: 1; font-size: 12.5px; color: var(--abu2); line-height: 1.4; }
   .dorong .tx b { display: block; color: var(--navy2); font-size: 13.5px; }
@@ -474,7 +490,7 @@
       </button>
       <div class="baris">
         <span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>
-        <span class="tx"><b>Antar ke lokasi acara</b>Tandai lokasi di peta, ongkir langsung terlihat.</span>
+        <span class="tx"><b>Antar ke lokasi acara</b>Ongkir mulai <span class="ongkirMulai">Rp15.000</span>, langsung terlihat setelah lokasi ditandai.</span>
       </div>
     </div>
   </section>
@@ -559,6 +575,7 @@
       <div class="ps" id="psIsi"></div>
     </div>
     <div class="ringkas">
+      <div class="rk-ongkir" id="rkOngkir" hidden></div>
       <div class="rk">
         <div><small id="rkLabel">Perkiraan total</small><div class="tot num" id="rkTotal"></div></div>
         <div class="rinci" id="rkRinci"></div>
@@ -682,6 +699,7 @@
       'Proposal kami lampirkan di chat ini (PDF).\n\nNama: \nJabatan: \nAcara: \nTanggal acara: ');
 
     $('waAtas').href = sapa;
+    document.querySelectorAll('.ongkirMulai').forEach(e => e.textContent = rp(ONG().minimal));
     bangunSlider(); tampilTesti(); isiSk();
 
     const P = D.paket || [];
@@ -807,7 +825,7 @@
       ['Jaga unit seperti milik sendiri', 'Unit dan aksesori (termasuk earpiece) jadi tanggung jawab penyewa selama masa sewa. Rusak atau hilang dikenakan biaya penggantian.'],
       ['Telat kembali, tambah sewa', 'Keterlambatan dihitung sewa tambahan sesuai tarif harian per unit.'],
       ['Cek kondisi bareng', 'Kondisi unit diperiksa bersama saat serah terima dan pengembalian, biar sama-sama jelas.'],
-      ['Antar-jemput', 'Ongkir sesuai jarak dari HTGO (' + rp(og.perKm) + ' / km, minimal ' + rp(og.minimal) + '), sudah termasuk antar dan jemput.'],
+      ['Antar-jemput', 'Ongkir mulai ' + rp(og.minimal) + ', menyesuaikan jarak dari HTGO (' + rp(og.perKm) + ' / km). Sudah termasuk antar dan jemput.'],
     ];
     $('skIsi').innerHTML = S_K.map(x => '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>').join('');
   }
@@ -936,13 +954,13 @@
     // pengiriman
     const og = ONG();
     h += '<div class="fl"><div class="lbl">Pengiriman</div><div class="pil dua" id="fAntar">' +
-      '<button data-a="0" class="' + (!F.antar ? 'on' : '') + '">Ambil sendiri</button><button data-a="1" class="' + (F.antar ? 'on' : '') + '">Diantar</button></div>' +
+      '<button data-a="0" class="' + (!F.antar ? 'on' : '') + '">Ambil sendiri<small>Gratis</small></button><button data-a="1" class="' + (F.antar ? 'on' : '') + '">Diantar<small>mulai ' + rp(og.minimal) + '</small></button></div>' +
       '<div id="boxAntar" ' + (F.antar ? '' : 'hidden') + '>' +
         '<button class="btn btn-garis lokasi-saya" id="lokasiSaya"><svg><use href="#i-lokasi"/></svg>Pakai lokasi saya sekarang</button>' +
         '<div class="peta-box"><div class="peta-alat"><input id="cariTempat" placeholder="Cari tempat acara, mis. Unand" enterkeyhint="search"><button class="btn btn-navy" id="btnCari">Cari</button></div>' +
           '<div class="hasil-cari" id="hasilCari"></div><div id="peta"></div>' +
           '<div class="jarak" id="infoJarak">Ketuk peta untuk menandai lokasi acara.</div></div>' +
-        '<div class="ket">Ongkir sudah termasuk antar dan jemput. ' + rp(og.perKm) + ' / km dari HTGO, minimal ' + rp(og.minimal) + '.</div>' +
+        '<div class="ket">Ongkir mulai <b>' + rp(og.minimal) + '</b>, sudah termasuk antar dan jemput. Menyesuaikan jarak dari HTGO (' + rp(og.perKm) + ' / km).</div>' +
       '</div></div>';
     h += '<div id="dorong"></div>';
     // data pemesan (wajib): diisi sekali, diingat di perangkat ini
@@ -1154,9 +1172,12 @@
     F.est = r && r !== 'muat' ? r : null;
     if (r === 'muat') { el.innerHTML = '<span class="muat"></span>'; TOTAL_TAMPIL = 0; }
     else if (!r) { el.innerHTML = '<span style="font-size:15px">Dikonfirmasi admin</span>'; TOTAL_TAMPIL = 0; }
+    else if (r.sembunyi) {
+      el.innerHTML = '<span class="spesial">Harga spesial</span>'; TOTAL_TAMPIL = 0;
+    }
     else {
-      const total = r.total + (og && og.biaya && !r.sembunyi ? og.biaya : 0);
-      const coret = (h === 1 || r.sembunyi) && r.normal > r.total && !(og && og.biaya && !r.sembunyi) ? '<s class="num">' + rp(r.normal) + '</s>' : '';
+      const total = r.total + (og && og.biaya ? og.biaya : 0);
+      const coret = h === 1 && r.normal > r.total && !(og && og.biaya) ? '<s class="num">' + rp(r.normal) + '</s>' : '';
       let v = el.querySelector('.v');
       if (!v) { el.innerHTML = '<span class="v"></span>'; v = el.querySelector('.v'); }
       el.querySelectorAll('s').forEach(x => x.remove());
@@ -1164,11 +1185,25 @@
       animasiAngka(v, total);
     }
     const sembunyi = r && r !== 'muat' && r.sembunyi;
-    $('rkLabel').textContent = sembunyi ? 'Harga per hari' : F.mulai ? 'Perkiraan total · ' + h + ' hari' : 'Perkiraan total · per hari';
-    if (sembunyi) rinci.push('Total ' + h + ' hari: harga khusus,<br>dikonfirmasi admin');
-    else if (r && r !== 'muat' && F.antar) rinci.push('Sewa <b class="num">' + rp(r.total) + '</b>');
-    if (F.antar) rinci.push(og ? (og.konfirmasi ? 'Ongkir: dikonfirmasi' : 'Ongkir <b class="num">' + rp(og.biaya) + '</b>') : 'Ongkir: tandai lokasi');
-    if (r && r !== 'muat' && !sembunyi && h > 1 && r.total < r.normal) rinci.push('Harga khusus ' + h + ' hari');
+    $('rkLabel').textContent = sembunyi ? 'Sewa ' + h + ' hari' : F.mulai ? 'Perkiraan total · ' + h + ' hari' : 'Perkiraan total · per hari';
+    if (sembunyi) rinci.push('Lebih hemat dari harga harian.<br>Totalnya kami kirim via WA.');
+    else {
+      if (r && r !== 'muat' && F.antar && og && og.biaya) rinci.push('Sewa <b class="num">' + rp(r.total) + '</b>');
+      if (r && r !== 'muat' && h > 1 && r.total < r.normal) rinci.push('Harga khusus ' + h + ' hari');
+      if (F.antar && og && og.biaya) rinci.push('sudah + ongkir');
+    }
+    // ongkir ditampilkan menonjol, terpisah dari total sewa
+    const bo = $('rkOngkir');
+    bo.hidden = !F.antar;
+    if (F.antar) {
+      bo.className = 'rk-ongkir' + (og && og.biaya ? ' ada' : '');
+      bo.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>' +
+        (og ? (og.konfirmasi ? '<span>Ongkir antar + jemput</span><b>Dikonfirmasi admin</b>'
+          : '<span>Ongkir antar + jemput <em>± ' + F.km.toFixed(1).replace('.', ',') + ' km</em></span><b class="num">' + rp(og.biaya) + '</b>')
+          : '<span>Ongkir mulai ' + rp(ONG().minimal) + '</span><button type="button" class="tandai">Tandai lokasi</button>');
+      const t = bo.querySelector('.tandai');
+      if (t) t.addEventListener('click', () => $('boxAntar').scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    }
     $('rkRinci').innerHTML = rinci.join('<br>');
     tampilDorong(r && r !== 'muat' ? r : null);
     perbaruiLinkWa();
@@ -1178,7 +1213,7 @@
   function tampilDorong(r) {
     const box = $('dorong'); if (!box) return;
     let html = '';
-    if (r && r.naik && F.mode !== 'paket' && apakahHT() && unitHT() && unitHT().paket) {
+    if (r && r.naik && !r.sembunyi && F.mode !== 'paket' && apakahHT() && unitHT() && unitHT().paket) {
       const n = r.naik, perUnit = r.total / F.qty, perTambah = n.tambah ? n.selisih / n.tambah : 0, hariEst = r.sembunyi ? 1 : jumlahHari();
       if (n.selisih === 0) {
         html = '<div class="dorong"><div class="tx"><b>Harga sama dengan ' + esc(n.nama) + '</b>Dengan total yang sama, kamu bisa ambil ' + n.n + ' HT.</div>' +
@@ -1221,7 +1256,7 @@
       baris.push('Alamat antar: ' + (F.lokasi ? 'https://maps.google.com/?q=' + F.lokasi.lat.toFixed(6) + ',' + F.lokasi.lng.toFixed(6) : '(lokasi menyusul)'));
       if (og) baris.push('Ongkir: ' + (og.konfirmasi ? 'dikonfirmasi admin' : rp(og.biaya)) + ' (± ' + F.km.toFixed(1).replace('.', ',') + ' km, antar + jemput)');
     } else baris.push('Pengiriman: Ambil sendiri');
-    if (r && r.sembunyi) baris.push('Perkiraan sewa: ' + rp(r.total) + ' / hari (harga ' + h + ' hari dikonfirmasi admin)');
+    if (r && r.sembunyi) baris.push('Harga: mohon info total sewa ' + h + ' hari');
     else if (r) baris.push('Perkiraan total: ' + rp(r.total + (og && og.biaya ? og.biaya : 0)) + (F.mulai ? '' : ' / hari'));
     return buka + '\n\nNama: ' + DP.nama.trim() + '\nAcara: ' + DP.acara.trim() + '\nLokasi acara: ' + DP.venue.trim() + '\n\n' + baris.join('\n');
   }
@@ -1310,8 +1345,9 @@
   }
   function tulisJarak() {
     const og = ongkir();
-    $('infoJarak').innerHTML = '<span>Jarak ± <b class="num">' + F.km.toFixed(1).replace('.', ',') + ' km</b>' + (F.kmPerkiraan ? ' (perkiraan)' : '') + '</span>' +
-      '<span>' + (og.konfirmasi ? 'Ongkir dikonfirmasi admin' : 'Ongkir <b class="num">' + rp(og.biaya) + '</b>') + '</span>';
+    $('infoJarak').innerHTML = '<div class="jr-km"><small>Jarak dari HTGO' + (F.kmPerkiraan ? ' (perkiraan)' : '') + '</small><b class="num">± ' + F.km.toFixed(1).replace('.', ',') + ' km</b></div>' +
+      '<div class="jr-ongkir"><small>Ongkir antar + jemput</small><b class="num">' + (og.konfirmasi ? 'Dikonfirmasi admin' : rp(og.biaya)) + '</b></div>';
+    $('infoJarak').classList.add('ada');
   }
   function garisLurus(a, b) {
     const R = 6371, rad = x => x * Math.PI / 180;
