@@ -2,50 +2,117 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cek Keaslian Kuitansi – HTGO Padang</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cek Keaslian Kuitansi | HTGO Padang</title>
+<meta name="description" content="Cek keaslian kuitansi dan nota sewa HTGO Padang.">
+<meta name="theme-color" content="#F5F6F8">
+<link rel="icon" href="katalog/ikon.png">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="katalog/jakarta-800.woff2" crossorigin>
 <style>
-  :root { --navy:#1F2937; --kuning:#FFC80A; --abu:#6B7280; --hijau:#15803D; --merah:#B91C1C; }
-  * { box-sizing: border-box; }
-  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #F3F4F6; color: #111827; }
-  .top { background: var(--navy); color: #fff; padding: 18px 20px; border-bottom: 4px solid var(--kuning); }
-  .top b { font-size: 18px; letter-spacing: .02em; }
-  .top div { font-size: 12px; color: #D1D5DB; margin-top: 2px; }
-  .wrap { max-width: 460px; margin: 0 auto; padding: 16px; }
-  .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; border-top: 5px solid #9CA3AF; }
-  .ok { border-top-color: var(--hijau); } .no { border-top-color: var(--merah); }
-  .ttl { font-size: 17px; font-weight: bold; margin-bottom: 10px; }
-  .ok .ttl { color: var(--hijau); } .no .ttl { color: var(--merah); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  td { padding: 7px 0; border-bottom: 1px solid #F3F4F6; vertical-align: top; }
-  td:first-child { color: var(--abu); width: 40%; }
-  .small { font-size: 12px; color: var(--abu); }
-  .warn { background: #FEF3C7; color: #92400E; padding: 8px; border-radius: 6px; font-size: 13px; }
-  label { font-size: 13px; color: #374151; display: block; margin: 10px 0 4px; }
-  input { width: 100%; padding: 11px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 15px; }
-  button { margin-top: 14px; width: 100%; padding: 12px; border: 0; border-radius: 6px; background: var(--navy); color: #fff; font-size: 15px; }
-  button:disabled { background: #9CA3AF; }
-  .load { text-align: center; color: var(--abu); padding: 18px 0; }
-  a { color: #1D4ED8; }
+  @font-face { font-family: "Jakarta"; src: url(katalog/jakarta-500.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
+  @font-face { font-family: "Jakarta"; src: url(katalog/jakarta-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+  @font-face { font-family: "Jakarta"; src: url(katalog/jakarta-800.woff2) format("woff2"); font-weight: 800; font-display: swap; }
+  :root { --navy:#1F2937; --navy2:#111827; --kuning:#FFC80A; --kuning2:#FFF4CC; --bg:#F5F6F8; --abu:#6B7280; --abu2:#4B5563; --garis:#E5E7EB;
+    --hijau:#15803D; --hijau2:#DCFCE7; --merah:#B91C1C; --merah2:#FEE2E2; --pegas: cubic-bezier(.32,.72,0,1);
+    --bayang: 0 1px 2px rgba(17,24,39,.04), 0 8px 24px -14px rgba(17,24,39,.16); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--navy2); font: 500 15px/1.5 "Jakarta", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  a { color: var(--navy); font-weight: 700; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 32px; }
+  .atas { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .atas img { height: 28px; width: auto; }
+  .atas a { font-size: 13px; text-decoration: none; background: #fff; border: 1px solid var(--garis); border-radius: 11px; padding: 8px 12px; }
+  .pita { display: inline-flex; align-items: center; gap: 6px; background: var(--kuning2); color: var(--navy); font-size: 12px; font-weight: 800; border-radius: 8px; padding: 4px 10px; }
+  .pita svg { width: 14px; height: 14px; }
+  h1 { margin: 8px 0 4px; font-size: 26px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; }
+  .sub { margin: 0 0 18px; color: var(--abu2); font-size: 14px; }
+  .card { background: #fff; border-radius: 22px; padding: 18px; margin-bottom: 14px; box-shadow: var(--bayang); }
+  .masuk { animation: masuk .45s var(--pegas) both; }
+  @keyframes masuk { from { opacity: 0; transform: translateY(12px); } }
+
+  /* hasil */
+  .hasil { text-align: center; padding-top: 24px; position: relative; overflow: hidden; }
+  .hasil::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--garis); }
+  .hasil.ok::before { background: var(--hijau); } .hasil.no::before { background: var(--merah); }
+  .lencana { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 12px; animation: tumbuh .5s var(--pegas) both; }
+  .ok .lencana { background: var(--hijau2); color: var(--hijau); box-shadow: 0 0 0 8px rgba(21,128,61,.06); }
+  .no .lencana { background: var(--merah2); color: var(--merah); box-shadow: 0 0 0 8px rgba(185,28,28,.06); }
+  .lencana svg { width: 36px; height: 36px; }
+  .lencana path { stroke-dasharray: 32; stroke-dashoffset: 32; animation: gores .45s .25s ease forwards; }
+  @keyframes tumbuh { from { transform: scale(.4); opacity: 0; } }
+  @keyframes gores { to { stroke-dashoffset: 0; } }
+  .hasil h2 { margin: 0 0 4px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+  .ok h2 { color: var(--hijau); } .no h2 { color: var(--merah); }
+  .hasil > p { margin: 0 auto; color: var(--abu2); font-size: 14px; max-width: 34ch; }
+  .rinci { text-align: left; margin-top: 16px; border-radius: 16px; background: var(--bg); padding: 4px 14px; }
+  .rinci div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 14px; }
+  .rinci div + div { border-top: 1px solid var(--garis); }
+  .rinci span { color: var(--abu); }
+  .rinci b { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .catatan { text-align: left; margin-top: 12px; background: #FEF3C7; color: #92400E; border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+  .kecil { font-size: 12.5px; color: var(--abu); }
+  .memuat { display: flex; align-items: center; gap: 12px; justify-content: center; color: var(--abu2); font-weight: 600; padding: 22px 0; }
+  .putar { width: 20px; height: 20px; border: 2.5px solid var(--kuning); border-right-color: transparent; border-radius: 50%; animation: putar .7s linear infinite; }
+  @keyframes putar { to { transform: rotate(360deg); } }
+
+  /* form */
+  .card h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .card h3::before { content: ''; width: 4px; height: 15px; border-radius: 2px; background: var(--kuning); }
+  label { display: block; font-size: 12.5px; font-weight: 700; color: var(--abu2); margin: 14px 0 6px; }
+  input { width: 100%; padding: 13px 14px; border: 1.5px solid transparent; border-radius: 13px; font: inherit; font-size: 16px; background: var(--bg); color: var(--navy2);
+    transition: border-color .2s, background .2s, box-shadow .2s; }
+  input:focus { outline: none; border-color: var(--navy); background: #fff; box-shadow: 0 0 0 4px rgba(31,41,55,.08); }
+  .bantu { margin: 6px 0 0; font-size: 12px; color: var(--abu); }
+  button { margin-top: 16px; width: 100%; padding: 14px; border: 0; border-radius: 14px; background: var(--navy); color: var(--kuning); font: inherit; font-size: 15px; font-weight: 800;
+    cursor: pointer; transition: transform .15s var(--pegas), opacity .2s; }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .6; }
+  .info { display: flex; gap: 12px; align-items: flex-start; }
+  .info .ik { width: 38px; height: 38px; border-radius: 12px; background: var(--kuning2); color: var(--navy); display: grid; place-items: center; flex: none; }
+  .info .ik svg { width: 19px; height: 19px; }
+  .info b { display: block; font-size: 14px; }
+  .info span { font-size: 13px; color: var(--abu2); }
+  footer { text-align: center; font-size: 12.5px; color: var(--abu); margin-top: 20px; line-height: 1.8; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .lencana path { stroke-dashoffset: 0; } }
+  :focus-visible { outline: 2.5px solid var(--navy); outline-offset: 2px; }
+  @media (min-width: 900px) { .wrap { max-width: 520px; padding-top: 40px; } h1 { font-size: 32px; } }
 </style>
 </head>
 <body>
-<div class="top"><b>HTGO PADANG</b><div>Cek Keaslian Kuitansi &amp; Nota</div></div>
 <div class="wrap">
-  <div id="hasil"></div>
+  <div class="atas">
+    <img src="katalog/logo.svg" alt="HTGO Padang" width="88" height="28">
+    <a href="katalog/">Katalog sewa</a>
+  </div>
+
+  <span class="pita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Verifikasi resmi</span>
+  <h1>Cek keaslian kuitansi</h1>
+  <p class="sub">Pastikan kuitansi atau nota yang kamu terima benar diterbitkan HTGO Padang.</p>
+
+  <div id="hasil" aria-live="polite"></div>
+
   <div class="card">
-    <div class="ttl" id="judulForm" style="color:#111827">Cek keaslian dokumen</div>
+    <h3 id="judulForm">Cek dengan nomor kuitansi</h3>
+    <p class="bantu" style="margin-top:2px">Atau pindai QR di kuitansi dengan kamera HP, hasilnya langsung muncul.</p>
     <form id="form">
       <label for="no">Nomor kuitansi</label>
-      <input id="no" placeholder="contoh: KWT-2026-047-L" autocomplete="off">
-      <p class="small" style="margin:6px 0 0">Isi <b>No. Kuitansi</b> yang tertulis di nota atau kuitansi (KWT-...), atau No. Invoice (HTGO-...).</p>
+      <input id="no" placeholder="contoh: KWT-2026-047-L" autocomplete="off" autocapitalize="characters">
+      <p class="bantu">Tertulis di kuitansi atau nota (KWT-…), atau nomor invoice (HTGO-…).</p>
       <label for="nominal">Total nilai sewa (Rp)</label>
-      <input id="nominal" inputmode="numeric" placeholder="contoh: 255000" autocomplete="off">
-      <p class="small" style="margin:6px 0 0">Lihat <b>Total nilai sewa</b> di kuitansi, atau <b>Total diterima</b> di nota.</p>
-      <button id="btn" type="submit">Cek</button>
+      <input id="nominal" inputmode="numeric" placeholder="contoh: 255.000" autocomplete="off">
+      <p class="bantu">Lihat <b>Total nilai sewa</b> di kuitansi, atau <b>Total diterima</b> di nota.</p>
+      <button id="btn" type="submit">Cek sekarang</button>
     </form>
   </div>
-  <p class="small" style="text-align:center">Pertanyaan: WA <a href="https://wa.me/62895352627700">0895-3526-27700</a></p>
+
+  <div class="card info">
+    <span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg></span>
+    <div><b>Kenapa perlu dicek?</b><span>Setiap kuitansi HTGO punya nomor unik dan kode QR. Kalau data tidak cocok, jangan jadikan bukti pembayaran dan hubungi kami.</span></div>
+  </div>
+
+  <footer>Pertanyaan: WA <a href="https://wa.me/62895352627700">0895-3526-27700</a> · <a href="katalog/">Katalog sewa</a></footer>
 </div>
 
 <script>
@@ -55,7 +122,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  // Cara 2 (cadangan): JSONP.
+  // Cadangan: JSONP
   function ambil(params) {
     return new Promise((resolve, reject) => {
       const cb = 'htgo_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
@@ -68,20 +135,19 @@
       document.body.appendChild(el);
     });
   }
-
-  // Cara 1: fetch tanpa cookie (tidak terpengaruh akun Google yang login di HP).
+  // Utama: fetch tanpa cookie (tidak terpengaruh akun Google yang login di HP)
   async function ambilFetch(params) {
     const res = await fetch(API + '?format=json&' + new URLSearchParams(params), { credentials: 'omit', cache: 'no-store' });
     return await res.json();
   }
 
   async function cek(params) {
-    $('hasil').innerHTML = '<div class="card load">Memeriksa…</div>';
+    $('hasil').innerHTML = '<div class="card masuk"><div class="memuat"><span class="putar"></span>Memeriksa ke sistem HTGO…</div></div>';
     $('btn').disabled = true;
     try {
       let data;
-      try { data = await ambilFetch(params); }      // cara utama
-      catch (e1) { data = await ambil(params); }    // cadangan: JSONP
+      try { data = await ambilFetch(params); }
+      catch (e1) { data = await ambil(params); }
       tampil(data);
     } catch (e) {
       tampil({ ok: false, judul: 'Tidak dapat terhubung', pesan: 'Sistem pengecekan sedang tidak dapat dihubungi. Coba lagi beberapa saat, atau hubungi WA 0895-3526-27700.' });
@@ -89,23 +155,30 @@
     $('btn').disabled = false;
   }
 
+  const IKON_OK = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const IKON_NO = '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
   function tampil(h) {
     if (!h || (!h.ok && !h.judul)) { $('hasil').innerHTML = ''; return; }
-    let html = '<div class="card ' + (h.ok ? 'ok' : 'no') + '"><div class="ttl">' + (h.ok ? '&#10003; ' : '&#10007; ') + esc(h.judul) + '</div>';
+    let html = '<div class="card hasil masuk ' + (h.ok ? 'ok' : 'no') + '"><div class="lencana">' + (h.ok ? IKON_OK : IKON_NO) + '</div><h2>' + esc(h.judul) + '</h2>';
     if (h.ok) {
-      html += '<table>' + h.data.map(d => '<tr><td>' + esc(d[0]) + '</td><td>' + esc(d[1]) + '</td></tr>').join('') + '</table>';
-      if (h.catatan) html += '<p class="warn">' + esc(h.catatan) + '</p>';
-      html += '<p class="small">Pastikan data di atas sama dengan dokumen yang Anda terima.</p>';
+      html += '<p>Data di bawah tercatat di sistem HTGO Padang.</p><div class="rinci">' + (h.data || []).map(d => '<div><span>' + esc(d[0]) + '</span><b>' + esc(d[1]) + '</b></div>').join('') + '</div>';
+      if (h.catatan) html += '<p class="catatan">' + esc(h.catatan) + '</p>';
+      html += '<p class="kecil" style="margin-top:12px">Pastikan data ini sama dengan dokumen yang kamu terima.</p>';
     } else {
-      html += '<p>' + esc(h.pesan) + '</p>';
+      html += '<p>' + esc(h.pesan || '') + '</p>';
     }
     $('hasil').innerHTML = html + '</div>';
     $('judulForm').textContent = 'Cek dokumen lain';
+    $('hasil').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  $('nominal').addEventListener('input', e => {
+    const n = e.target.value.replace(/\D/g, '');
+    e.target.value = n ? Number(n).toLocaleString('id-ID') : '';
+  });
   $('form').addEventListener('submit', e => {
     e.preventDefault();
-    const no = $('no').value.trim(), nominal = $('nominal').value.replace(/\D/g, '');
+    const no = $('no').value.trim().toUpperCase(), nominal = $('nominal').value.replace(/\D/g, '');
     if (!no || !nominal) { tampil({ ok: false, judul: 'Data belum lengkap', pesan: 'Isi nomor kuitansi dan total nilai sewa.' }); return; }
     history.replaceState(null, '', '?no=' + encodeURIComponent(no) + '&nominal=' + nominal);
     cek({ no: no, nominal: nominal });
@@ -113,7 +186,10 @@
 
   const q = new URLSearchParams(location.search);
   if (q.get('k')) cek({ k: q.get('k') });
-  else if (q.get('no')) { $('no').value = q.get('no'); $('nominal').value = q.get('nominal') || ''; cek({ no: q.get('no'), nominal: q.get('nominal') || '' }); }
+  else if (q.get('no')) {
+    $('no').value = q.get('no'); $('nominal').value = q.get('nominal') ? Number(q.get('nominal')).toLocaleString('id-ID') : '';
+    cek({ no: q.get('no'), nominal: q.get('nominal') || '' });
+  }
 </script>
 </body>
 </html>
