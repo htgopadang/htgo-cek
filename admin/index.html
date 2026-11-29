@@ -69,7 +69,9 @@
   input:disabled, select:disabled { color: var(--abu); background: #EEF0F3; }
   textarea { min-height: 120px; resize: vertical; }
   input[type=checkbox], input[type=radio] { width: 18px; height: 18px; padding: 0; vertical-align: -3px; margin: 0 8px 0 0; accent-color: var(--navy); }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; }
+  .grid > * { min-width: 0; }
+  input[type=date] { min-width: 0; -webkit-appearance: none; appearance: none; min-height: 48px; }
   .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0; border-radius: 14px; padding: 14px; font-size: 15px;
     font-weight: 700; margin-top: 10px; cursor: pointer; transition: transform .15s var(--pegas), opacity .15s; }
   .btn:active { transform: scale(.97); }
@@ -219,6 +221,20 @@
   a.agi svg { width: 18px; height: 18px; color: var(--abu); flex: none; }
   .agenda .kat { font-size: 12.5px; font-weight: 800; margin: 12px 0 6px; color: var(--navy); }
   .agenda summary::-webkit-details-marker { display: none; }
+
+  /* batas DP */
+  .batas-isi { display: flex; gap: 12px; align-items: center; border-radius: 14px; padding: 12px; background: var(--input); }
+  .batas-isi b { display: block; font-size: 15px; }
+  .batas-isi span { font-size: 12.5px; color: var(--abu2); }
+  .bt-ikon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; background: #fff; font-size: 17px; font-weight: 800; }
+  .batas.hari .batas-isi { background: var(--amber2); } .batas.hari .batas-isi b { color: var(--amber); }
+  .batas.lewat .batas-isi { background: var(--merah2); } .batas.lewat .batas-isi b { color: #991B1B; } .batas.lewat .bt-ikon { color: var(--merah); }
+  .batas .grid .btn { margin-top: 8px; font-size: 14px; padding: 12px 8px; }
+  .b-lewat { background: var(--merah2); color: #991B1B; }
+  .tindak { border-left: 4px solid var(--kuning); }
+  .tindak .kel-t { font-size: 11.5px; font-weight: 800; color: var(--amber); text-transform: uppercase; letter-spacing: .03em; margin: 8px 0 0; }
+  .tindak .kel-t.merah { color: var(--merah); }
+  #sumberSeg button { font-size: 12.5px; }
 
   /* nomor unit */
   .nomor-ring { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -381,6 +397,7 @@
   <div id="vBeranda" class="hide">
     <div class="salam-adm"><small id="tglHariIni"></small><h1 id="salamTeks">Halo</h1></div>
     <div id="ringkas" class="ringkas"></div>
+    <div id="tindak"></div>
     <div class="aksi-cepat">
       <button onclick="orderBaru(); setTimeout(() => $('chat').focus(), 300)"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.2 7.9L3 21l1.1-4.6A9 9 0 1 1 21 12z"/></svg></span>Tempel chat</button>
       <button onclick="buka('vUnit')"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="15" rx="2"/><path d="M14 7V2"/></svg></span>Nomor unit</button>
@@ -432,6 +449,8 @@
         <div><label>DP (%)</label><input id="dpPersen" type="number" min="0" max="100"></div>
       </div>
       <label>Catatan jadwal</label><input id="catatanJadwal" placeholder="contoh: 18 & 21 Nov, tidak berurutan">
+      <label>Dari mana order ini?</label>
+      <div class="seg" id="sumberSeg"><button type="button" data-v="WA" class="on">WA</button><button type="button" data-v="IG">IG</button><button type="button" data-v="Katalog">Katalog</button><button type="button" data-v="Telepon">Telepon</button><button type="button" data-v="Langganan">Langganan</button></div>
     </div>
 
     <div class="card">
@@ -567,7 +586,7 @@
   const v = id => $(id).value;
   const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const APP_VERSI = '2026-11-30b';
+  const APP_VERSI = '2026-11-30c';
   let KEY = '';
   try { KEY = localStorage.getItem('htgo_key') || ''; } catch (e) { /* mode privat */ }
   let F = null, ED = [], ORDERS = [], DET = null, SP = null, EDK = [], EDIT = null, FILTER = 'aktif', TERAKHIR = 0, CARI = { q: '', hasil: [] };
@@ -684,7 +703,7 @@
   function kosongkan(diam) {
     ['chat', 'nama', 'wa', 'event', 'area', 'mulai', 'selesai', 'hariOverride', 'catatanJadwal', 'ongkir', 'alamat',
       'diskonNego', 'alasanDiskon', 's_jabatan', 's_peserta'].forEach(i => $(i).value = '');
-    $('jenis').value = 'Sewa'; $('pengiriman').value = 'Ambil sendiri';
+    $('jenis').value = 'Sewa'; $('pengiriman').value = 'Ambil sendiri'; pilihSumber('WA');
     $('dpPersen').value = F.dpPersen; $('spGratis').value = F.spGratis; $('spDiskon').value = F.spDiskon;
     $('items').innerHTML = ''; tambahItem();
     $('catatanAi').innerHTML = ''; $('hasilHitung').innerHTML = ''; $('btnSimpan').disabled = true;
@@ -775,6 +794,7 @@
     const semua = [].concat(...d.items.map(i => i.tanggal)).sort();
     if (semua.length) { if (!d.mulai) d.mulai = semua[0]; if (!d.selesai) d.selesai = semua[semua.length - 1]; }
     d.sponsor = { jabatan: v('s_jabatan'), peserta: v('s_peserta') };
+    const sb = document.querySelector('#sumberSeg .on'); d.sumber = sb ? sb.dataset.v : 'WA';
     d.benefit = d.jenis !== 'Sewa' ? ED : [];
     if (EDIT) d.editNo = EDIT;
     return d;
@@ -797,6 +817,7 @@
 
   function isiForm(r, judul) {
       $('jenis').value = r.jenis; aturJenis(true);
+      if (r.sumber) pilihSumber(r.sumber);
       ['nama', 'wa', 'event', 'area', 'mulai', 'selesai', 'hariOverride', 'catatanJadwal', 'alamat', 'ongkir', 'diskonNego', 'alasanDiskon'].forEach(i => $(i).value = r[i] || '');
       $('pengiriman').value = r.pengiriman;
       if (r.dpPersen) $('dpPersen').value = r.dpPersen;
@@ -958,6 +979,8 @@
     const semua = [].concat(...r.items.map(i => i.tanggal)).sort();
     if (semua.length && !r.mulai) { r.mulai = semua[0]; r.selesai = semua[semua.length - 1]; const k = catatan.indexOf('Tanggal tidak terbaca, isi manual.'); if (k >= 0) catatan.splice(k, 1); }
     if (!r.items.length) catatan.push('Unit belum terisi.');
+    // pesan dari katalog online: "Halo HTGO Padang, saya mau pesan/sewa ..." + baris Unit:
+    if (/halo htgo[^\n]*saya mau (pesan|sewa)/i.test(teks)) r.sumber = 'Katalog';
     return r;
   }
 
@@ -1126,7 +1149,7 @@
     }
     $('daftar').innerHTML = infoCari + (list.length ? list.map(o =>
       '<a class="order s-' + String(o.status).split(' ')[0] + (DET && DET.no === o.no && !$('vDetail').classList.contains('hide') ? ' pilih' : '') + '" data-no="' + esc(o.no) + '" href="#" onclick="bukaDetail(\'' + o.no + '\'); return false;">' +
-      '<div class="row"><span class="nm">' + esc(o.nama) + '</span>' + badge(o.status, o.jenis) + '</div>' +
+      '<div class="row"><span class="nm">' + esc(o.nama) + '</span>' + (o.lewatDp ? '<span class="badge b-lewat">Lewat batas DP</span>' : badge(o.status, o.jenis)) + '</div>' +
       '<div class="ev">' + esc(o.event || '—') + '</div>' +
       '<div class="row meta"><span><span class="nomor">' + esc(o.no) + '</span> · ' + esc(o.mulai) + '</span>' +
       '<span class="rp">' + (o.jenis === 'Official Partner' ? 'Official Partner' : rp(o.total)) + '</span></div></a>').join('')
@@ -1150,7 +1173,7 @@
 
   /* ---------- DETAIL / KELOLA ---------- */
   function pakaiInfo(no, r) {
-    DET = r.status; SP = r.sponsor; DET.no = no;
+    DET = r.status; SP = r.sponsor; DET.no = no; BATAS = r.batasDp || null;
     PESAN = r.pesan ? { tanpa: r.pesan.tanpa, dengan: r.pesan.dengan } : { tanpa: '', dengan: '' }; WA = r.pesan ? r.pesan.wa : '';
   }
   function simpanDetail(no, r) {
@@ -1218,7 +1241,13 @@
     const no = DET.no;
     if (nama === 'prosesLunas' || nama === 'prosesDP') data = Object.assign({}, data, { tundaDokumen: true });
     await jalan(btn, async () => {
-      const r = await api(nama, data, no);
+      let r;
+      try { r = await api(nama, data, no); }
+      catch (e) {
+        if (!/^\[STOK\]/.test(e.message)) throw e;
+        if (!confirm(e.message.replace(/^\[STOK\]\s*/, ''))) return;
+        r = await api(nama, Object.assign({}, data, { abaikanStok: true }), no);
+      }
       const kwt = r && r.tundaKuitansi;
       pesan(esc((r && r.pesan) || 'Selesai.') + (r && r.url ? '<br>' + dokLink(r.nama, r.url) : '') +
         (kwt ? '<br><span class="putar" style="display:inline-block;vertical-align:-3px"></span> Membuat kuitansi…' : ''), 'ok', true);
@@ -1263,6 +1292,19 @@
 
     // nomor unit yang dibawa penyewa
     if (st === 'DP Diterima' || st === 'Lunas') h += '<div class="card"><h3>Nomor unit</h3><div id="nomorIsi"><p class="hint" style="margin:0">Memuat…</p></div></div>';
+
+    // batas DP: unit dikunci sampai batas ini
+    if (BATAS && !gr) {
+      const B = BATAS, k = B.lewat ? 'lewat' : B.hariIni ? 'hari' : 'aman';
+      h += '<div class="card batas ' + k + '"><h3>Batas ' + (B.bayarPenuh ? 'pembayaran' : 'DP') + '</h3>' +
+        '<div class="batas-isi"><span class="bt-ikon">' + (B.lewat ? '!' : '🔒') + '</span><div><b>' + esc(B.teks) + '</b><span>' +
+        (B.lewat ? 'Sudah lewat · unit tidak dikunci lagi' : B.hariIni ? 'Hari ini · unit dikunci sampai pukul 21.00' : 'Unit dikunci sampai batas ini') +
+        (B.bayarPenuh ? ' · acara dekat, bayar penuh' : '') + '</span></div></div>' +
+        '<div class="grid" style="margin-top:6px"><button class="btn ai" onclick="kirimPengingat()">' + (B.lewat ? 'Kirim kabar via WA' : 'Kirim pengingat via WA') + '</button>' +
+        '<button class="btn sec" onclick="salinTeks(BATAS.pengingat, this)">Salin pesan</button></div>' +
+        (B.lewat ? '<button class="btn pri" onclick="aksi(\'perpanjangDP\', null, this)">Perpanjang 1 hari (kunci lagi)</button>' : '') +
+        '<p class="hint">' + (B.lewat ? 'Kalau penyewa tetap bayar, unit otomatis dikunci lagi (stok dicek dulu).' : 'Pesan ramah, tidak memaksa. Bisa diedit di WhatsApp sebelum dikirim.') + '</p></div>';
+    }
 
     // langkah pembayaran / serah terima
     if (belum || st === 'DP Diterima') {
@@ -1310,7 +1352,7 @@
     muatPesan();
   }
 
-  let WA = '', PESAN = { tanpa: '', dengan: '' };
+  let WA = '', PESAN = { tanpa: '', dengan: '' }, BATAS = null;
   async function muatPesan() {
     if (PESAN.tanpa) { gantiVersi(); return; }
     const no = DET.no;   // cadangan bila server belum mengirim pesan bersama detail
@@ -1446,6 +1488,7 @@
         '<tr><td>Masih menunggu DP</td><td>' + I.tunggu + (I.nilaiTunggu ? ' <span class="hint">(' + rp(I.nilaiTunggu) + ')</span>' : '') + '</td></tr>' +
         '<tr class="tot"><td>Tingkat jadi</td><td>' + (I.konversi === null ? '–' : I.konversi + '%') + '</td></tr></table>' +
         '<p class="hint">Invoice yang belum DP dan order batal tidak dihitung sebagai order.</p>' +
+        (r.perSumber && r.perSumber.length ? '<h3 style="margin-top:14px">Sumber order</h3><table>' + r.perSumber.map(x => '<tr><td>' + esc(x.sumber) + ' · ' + x.order + ' order</td><td>' + rp(x.nilai) + '</td></tr>').join('') + '</table>' : '') +
         (r.insight.length ? '<ul style="padding-left:18px;font-size:13px;margin:10px 0 0">' + r.insight.map(x => '<li style="margin-bottom:4px">' + esc(x) + '</li>').join('') + '</ul>' : '') +
         '<button class="btn pri" onclick="pdfLaporan(this, false)">Buat PDF laporan lengkap</button>' +
         '<button class="btn sec" onclick="pdfLaporan(this, true)">Buat & kirim PDF ke Telegram</button><div id="lapPdf"></div></div>';
@@ -1469,6 +1512,19 @@
     if (m && m[1] !== APP_VERSI) $('baruVersi').classList.remove('hide');
   }).catch(() => {});
 
+
+  /* ---------- pengingat batas DP ---------- */
+  function kirimPengingat() {
+    if (!BATAS) return;
+    const no = String(WA || '').replace(/\D/g, '').replace(/^0/, '62');
+    window.open('https://wa.me/' + no + '?text=' + encodeURIComponent(BATAS.pengingat), '_blank');
+  }
+  async function salinTeks(t, b) {
+    try { await navigator.clipboard.writeText(t); const a = b.textContent; b.textContent = 'Tersalin ✓'; setTimeout(() => b.textContent = a, 1500); }
+    catch (e) { prompt('Salin pesan ini:', t); }
+  }
+  function pilihSumber(x) { document.querySelectorAll('#sumberSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === x)); }
+  document.addEventListener('click', e => { const b = e.target.closest('#sumberSeg button'); if (b) pilihSumber(b.dataset.v); });
 
   /* ================= TAMPILAN BARU: navigasi, beranda, unit, pengaturan ================= */
   const VIEWS = ['vLogin', 'vBeranda', 'vBaru', 'vDaftar', 'vDetail', 'vUnit', 'vPengaturan', 'vLaporan', 'vLainnya'];
@@ -1494,9 +1550,24 @@
     $('salamTeks').textContent = j < 11 ? 'Selamat pagi' : j < 15 ? 'Selamat siang' : j < 18 ? 'Selamat sore' : 'Selamat malam';
     $('tglHariIni').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     renderRingkas();
+    renderTindak();
     renderKalender();
     muatStatKatalog();
   }
+  /* ---------- perlu ditindaklanjuti: batas DP hari ini & lewat batas ---------- */
+  function renderTindak() {
+    const box = $('tindak'); if (!box) return;
+    const now = new Date(), h0 = iso(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    const tunggu = ORDERS.filter(o => (o.status === 'Menunggu DP' || o.status === 'Draft') && o.jenis !== 'Official Partner');
+    const hariIni = tunggu.filter(o => !o.lewatDp && o.batasDp === h0), lewat = tunggu.filter(o => o.lewatDp);
+    if (!hariIni.length && !lewat.length) { box.innerHTML = ''; return; }
+    const baris = (o, ket) => '<div class="mini-order" onclick="bukaDetail(\'' + o.no + '\')"><span class="isi"><b>' + esc(o.nama) + '</b><span>' + esc(o.event || o.no) + ' · ' + ket + '</span></span>' +
+      '<span class="rp">' + rp(o.total) + '</span></div>';
+    box.innerHTML = '<div class="card tindak"><h3>Perlu ditindaklanjuti</h3>' +
+      (hariIni.length ? '<div class="kel-t">Batas DP hari ini, 21.00 · ' + hariIni.length + '</div>' + hariIni.map(o => baris(o, 'kirim pengingat')).join('') : '') +
+      (lewat.length ? '<div class="kel-t merah">Lewat batas · unit tidak dikunci · ' + lewat.length + '</div>' + lewat.map(o => baris(o, 'perpanjang atau batalkan')).join('') : '') + '</div>';
+  }
+
   /* ---------- kalender order ---------- */
   const NAMA_BL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   const isoD = d => iso(d.getFullYear(), d.getMonth() + 1, d.getDate());
