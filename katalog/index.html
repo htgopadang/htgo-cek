@@ -40,7 +40,7 @@
 
   /* bar atas */
   .atas { position: sticky; top: 0; z-index: 8; display: flex; align-items: center; justify-content: space-between; margin: 0 -16px;
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; background: rgba(245,246,248,.9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; background: #F5F6F8; }
   .atas .logo { height: 30px; width: auto; }
   .ikonbtn { width: 42px; height: 42px; border-radius: 14px; background: #fff; border: 1px solid var(--garis); display: grid; place-items: center; cursor: pointer; color: var(--navy); transition: transform .15s var(--pegas); }
   .ikonbtn:active { transform: scale(.92); }
@@ -166,7 +166,7 @@
   .lembar.buka { visibility: visible; }
   .lembar .gelap { position: absolute; inset: 0; background: rgba(17,24,39,.5); opacity: 0; transition: opacity .3s ease; }
   .lembar.buka .gelap { opacity: 1; }
-  .lembar .panel { position: absolute; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; background: #fff; border-radius: 26px 26px 0 0;
+  .lembar .panel { contain: layout paint; position: absolute; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; background: #fff; border-radius: 26px 26px 0 0;
     max-height: 92vh; display: flex; flex-direction: column; transform: translateY(100%); transition: transform .45s var(--pegas); will-change: transform; }
   .lembar.buka .panel { transform: translateY(0); }
   .lembar .gulir { overflow-y: auto; overscroll-behavior: contain; flex: 1; -webkit-overflow-scrolling: touch; }
@@ -268,7 +268,7 @@
 
   /* menuju WhatsApp */
   .menuju { position: absolute; inset: 0; z-index: 5; background: rgba(255,255,255,.97); border-radius: 26px 26px 0 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
-  .menuju.on { display: flex; animation: muncul .25s ease; }
+  .menuju.on { display: flex; }
   .menuju .bulat { width: 76px; height: 76px; border-radius: 50%; background: var(--wa); display: grid; place-items: center; animation: tumbuh .45s var(--pegas); }
   .menuju .bulat svg { width: 38px; height: 38px; color: #fff; }
   .menuju .bulat path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: gores .4s .2s ease forwards; }
@@ -280,7 +280,7 @@
   @keyframes gores { to { stroke-dashoffset: 0; } }
 
   /* navigasi bawah */
-  nav.bawah { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  nav.bawah { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: #fff;
     border-top: 1px solid var(--garis); padding-bottom: env(safe-area-inset-bottom, 0px); }
   nav.bawah .dalam { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr 76px 1fr 1fr; align-items: center; height: 62px; position: relative; }
   nav.bawah a { display: flex; flex-direction: column; align-items: center; gap: 2px; color: #9CA3AF; font-size: 10.5px; font-weight: 700; transition: color .25s; }
@@ -848,18 +848,20 @@
     if (r === 'muat') { el.innerHTML = '<span class="muat"></span>'; TOTAL_TAMPIL = 0; }
     else if (!r) { el.innerHTML = '<span style="font-size:15px">Dikonfirmasi admin</span>'; TOTAL_TAMPIL = 0; }
     else {
-      const total = r.total + (og && og.biaya ? og.biaya : 0);
-      const coret = h === 1 && r.normal > r.total && !(og && og.biaya) ? '<s class="num">' + rp(r.normal) + '</s>' : '';
+      const total = r.total + (og && og.biaya && !r.sembunyi ? og.biaya : 0);
+      const coret = (h === 1 || r.sembunyi) && r.normal > r.total && !(og && og.biaya && !r.sembunyi) ? '<s class="num">' + rp(r.normal) + '</s>' : '';
       let v = el.querySelector('.v');
       if (!v) { el.innerHTML = '<span class="v"></span>'; v = el.querySelector('.v'); }
       el.querySelectorAll('s').forEach(x => x.remove());
       if (coret) v.insertAdjacentHTML('afterend', coret);
       animasiAngka(v, total);
     }
-    $('rkLabel').textContent = F.mulai ? 'Perkiraan total · ' + h + ' hari' : 'Perkiraan total · per hari';
-    if (r && r !== 'muat' && (F.antar || h > 1)) rinci.push('Sewa <b class="num">' + rp(r.total) + '</b>');
+    const sembunyi = r && r !== 'muat' && r.sembunyi;
+    $('rkLabel').textContent = sembunyi ? 'Harga per hari' : F.mulai ? 'Perkiraan total · ' + h + ' hari' : 'Perkiraan total · per hari';
+    if (sembunyi) rinci.push('Total ' + h + ' hari: harga khusus,<br>dikonfirmasi admin');
+    else if (r && r !== 'muat' && F.antar) rinci.push('Sewa <b class="num">' + rp(r.total) + '</b>');
     if (F.antar) rinci.push(og ? (og.konfirmasi ? 'Ongkir: dikonfirmasi' : 'Ongkir <b class="num">' + rp(og.biaya) + '</b>') : 'Ongkir: tandai lokasi');
-    if (r && r !== 'muat' && h > 1 && r.total < r.normal) rinci.push('Harga khusus ' + h + ' hari');
+    if (r && r !== 'muat' && !sembunyi && h > 1 && r.total < r.normal) rinci.push('Harga khusus ' + h + ' hari');
     $('rkRinci').innerHTML = rinci.join('<br>');
     tampilDorong(r && r !== 'muat' ? r : null);
     perbaruiLinkWa();
@@ -870,13 +872,13 @@
     const box = $('dorong'); if (!box) return;
     let html = '';
     if (r && r.naik && F.mode !== 'paket' && apakahHT() && unitHT() && unitHT().paket) {
-      const n = r.naik, perUnit = r.total / F.qty, perTambah = n.tambah ? n.selisih / n.tambah : 0;
+      const n = r.naik, perUnit = r.total / F.qty, perTambah = n.tambah ? n.selisih / n.tambah : 0, hariEst = r.sembunyi ? 1 : jumlahHari();
       if (n.selisih === 0) {
-        html = '<div class="dorong"><div class="tx"><b>Harga sama, dapat ' + n.n + ' HT</b>Dengan total yang sama kamu sudah bisa ambil ' + esc(n.nama) + '.</div>' +
+        html = '<div class="dorong"><div class="tx"><b>Harga sama dengan ' + esc(n.nama) + '</b>Dengan total yang sama, kamu bisa ambil ' + n.n + ' HT.</div>' +
           '<button class="btn btn-navy" data-naik="' + n.n + '">Jadikan ' + n.n + '</button></div>';
       } else if (perTambah < perUnit * 0.95) {
-        html = '<div class="dorong"><div class="tx"><b>Tambah ' + n.tambah + ' HT, cuma +' + rp(n.selisih) + '</b>Jadi ' + esc(n.nama) + ', ± ' + rp(Math.floor(n.total / n.n / jumlahHari() / 100) * 100) + ' / unit / hari, plus ada HT cadangan.</div>' +
-          '<button class="btn btn-navy" data-naik="' + n.n + '">+' + n.tambah + ' HT</button></div>';
+        html = '<div class="dorong"><div class="tx"><b>Ambil ' + esc(n.nama) + '? Cukup +' + rp(n.selisih) + '</b>Tambah ' + n.tambah + ' unit, jadi ' + n.n + ' HT. Harga per unit turun ke ± ' + rp(Math.floor(n.total / n.n / hariEst / 100) * 100) + ' / hari.</div>' +
+          '<button class="btn btn-navy" data-naik="' + n.n + '">Jadi ' + n.n + ' HT</button></div>';
       }
     } else if (F.mode !== 'paket' && apakahHT() && unitHT() && unitHT().paket && (D.paket || []).some(p => p.n === F.qty)) {
       html = '<div class="dorong"><div class="tx"><b>Harga paket sudah berlaku</b>' + F.qty + ' HT otomatis memakai harga ' + esc((D.paket.find(p => p.n === F.qty) || {}).nama) + '.</div></div>';
@@ -911,14 +913,20 @@
       baris.push('Alamat antar: ' + (F.lokasi ? 'https://maps.google.com/?q=' + F.lokasi.lat.toFixed(6) + ',' + F.lokasi.lng.toFixed(6) : '(lokasi menyusul)'));
       if (og) baris.push('Ongkir: ' + (og.konfirmasi ? 'dikonfirmasi admin' : rp(og.biaya)) + ' (± ' + F.km.toFixed(1).replace('.', ',') + ' km, antar + jemput)');
     } else baris.push('Pengiriman: Ambil sendiri');
-    if (r) baris.push('Perkiraan total: ' + rp(r.total + (og && og.biaya ? og.biaya : 0)) + (F.mulai ? '' : ' / hari'));
+    if (r && r.sembunyi) baris.push('Perkiraan sewa: ' + rp(r.total) + ' / hari (harga ' + h + ' hari dikonfirmasi admin)');
+    else if (r) baris.push('Perkiraan total: ' + rp(r.total + (og && og.biaya ? og.biaya : 0)) + (F.mulai ? '' : ' / hari'));
     return buka + '\n\n' + baris.join('\n') + '\n\nNama: \nAcara: ';
   }
   function perbaruiLinkWa() { const l = linkWa(teksPesan()); $('kirimWa').href = l; $('bukaLagi').href = l; }
+  // Konfirmasi ditampilkan setelah penyewa kembali dari WhatsApp (bukan saat WA sedang dibuka),
+  // supaya tidak ada animasi yang terpotong ketika HP berpindah aplikasi.
+  let MENUJU = false;
+  function tampilMenuju() { if (!MENUJU || !LEMBAR) return; MENUJU = false; $('menuju').classList.add('on'); }
   $('kirimWa').addEventListener('click', () => {
-    perbaruiLinkWa();
-    setTimeout(() => $('menuju').classList.add('on'), 60);
+    perbaruiLinkWa(); MENUJU = true;
+    setTimeout(() => { if (document.visibilityState === 'visible') tampilMenuju(); }, 1600);
   });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(tampilMenuju, 250); });
 
   /* ---------- peta & jarak (Leaflet + OpenStreetMap, dimuat hanya saat dibutuhkan) ---------- */
   let PETA = null, PENANDA = null, LEAFLET = null;
