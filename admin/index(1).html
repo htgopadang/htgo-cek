@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F2937">
+<meta name="robots" content="noindex">
+<title>HTGO Admin</title>
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  /* Arah visual: perangkat lapangan — navy arang + kuning HTGO, tegas, angka rata (tabular). */
+  :root {
+    --navy:#1F2937; --navy2:#111827; --kuning:#FFC80A; --kuning2:#FFF6D6; --emas:#8A6500;
+    --bg:#F3F2EE; --kartu:#FFFFFF; --teks:#111827; --abu:#6B7280; --abu2:#4B5563; --garis:#E5E3DC; --input:#FAFAF7;
+    --hijau:#15803D; --hijau2:#DCFCE7; --biru:#1D4ED8; --biru2:#DBEAFE; --amber:#92400E; --amber2:#FEF3C7; --merah:#B91C1C; --merah2:#FEE2E2;
+    --r:12px; --r-s:8px; --bayang:0 1px 2px rgba(17,24,39,.05), 0 1px 0 rgba(17,24,39,.03);
+    --mono: ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: var(--bg); color: var(--teks);
+    font-size: 15px; line-height: 1.45; padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .num, .tot td, td:last-child { font-variant-numeric: tabular-nums; }
+
+  header { background: var(--navy); color: #fff; padding: 10px 16px; padding-top: calc(10px + env(safe-area-inset-top, 0px));
+    position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 10px; box-shadow: inset 0 -3px 0 var(--kuning); }
+  header img { width: 34px; height: 34px; border-radius: 9px; }
+  header .judul { flex: 1; min-width: 0; }
+  header b { display: block; font-size: 16px; letter-spacing: .01em; }
+  #sync { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #D1D5DB; }
+  #sync i { width: 7px; height: 7px; border-radius: 50%; background: #34D399; display: inline-block; }
+  #sync.jalan i { background: var(--kuning); animation: kedip 1s infinite; }
+  #sync.gagal i { background: #F87171; }
+  @keyframes kedip { 50% { opacity: .25; } }
+  .ikon-btn { background: rgba(255,255,255,.08); border: 0; color: #fff; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; }
+  .ikon-btn svg { width: 19px; height: 19px; }
+  #btnPasang { background: var(--kuning); color: var(--navy); border: 0; border-radius: 999px; padding: 7px 12px; font-weight: 700; font-size: 12.5px; }
+
+  .wrap { max-width: 560px; margin: 0 auto; padding: 12px 12px 0; }
+  .card { background: var(--kartu); border-radius: var(--r); padding: 14px; margin-bottom: 10px; box-shadow: var(--bayang); border: 1px solid rgba(17,24,39,.04); }
+  h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--abu2); margin: 2px 0 10px; display: flex; align-items: center; gap: 8px; }
+  h3::before { content: ''; width: 3px; height: 12px; border-radius: 2px; background: var(--kuning); flex: none; }
+  label { display: block; font-size: 13px; color: var(--abu2); margin: 10px 0 4px; font-weight: 500; }
+  input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--garis); border-radius: 10px; font-size: 16px; background: var(--input); font-family: inherit; color: var(--teks); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--kuning); box-shadow: 0 0 0 3px rgba(255,200,10,.25); background: #fff; }
+  input:disabled, select:disabled { color: var(--abu); background: #F1F0EC; }
+  textarea { min-height: 120px; resize: vertical; }
+  input[type=checkbox], input[type=radio] { width: auto; transform: scale(1.2); margin-right: 6px; accent-color: var(--navy); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0; border-radius: 12px; padding: 13px; font-size: 15px;
+    font-weight: 600; margin-top: 10px; cursor: pointer; font-family: inherit; transition: transform .08s, filter .15s; }
+  .btn:active { transform: scale(.985); }
+  .pri { background: var(--navy); color: #fff; } .pri:disabled { background: #9CA3AF; }
+  .sec { background: #fff; color: var(--teks); border: 1px solid var(--garis); }
+  .ai { background: var(--kuning); color: var(--navy); }
+  .del { background: var(--merah2); color: #991B1B; }
+  .btn[disabled] { opacity: .7; }
+  .putar { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: putar .7s linear infinite; }
+  @keyframes putar { to { transform: rotate(360deg); } }
+  .hint { font-size: 12.5px; color: var(--abu); margin-top: 4px; }
+  .msg { border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; white-space: pre-line; font-size: 14px; border: 1px solid transparent; }
+  .ok { background: var(--hijau2); color: #166534; border-color: #BBF7D0; } .err { background: var(--merah2); color: #991B1B; border-color: #FECACA; }
+  .warn { background: var(--amber2); color: var(--amber); border-color: #FDE68A; }
+  .msg a { color: inherit; font-weight: 700; }
+
+  .item { display: grid; grid-template-columns: 1fr 68px 36px; gap: 6px; align-items: center; padding: 10px; margin-bottom: 8px; border: 1px solid var(--garis); border-radius: 12px; background: #fff; }
+  .item .ear { grid-column: 1 / -1; font-size: 13px; color: var(--abu2); margin: 0; font-weight: 400; }
+  .x { background: none; border: 0; color: var(--merah); font-size: 22px; height: 40px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 6px 0; vertical-align: top; } td:first-child { color: var(--abu2); padding-right: 12px; white-space: nowrap; } td:last-child { text-align: right; color: var(--teks); }
+  .tot td { font-weight: 700; border-top: 1px solid var(--garis); padding-top: 8px; color: var(--teks); }
+
+  /* ringkasan & filter daftar */
+  .ringkas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .tile { background: var(--navy); color: #fff; border-radius: 12px; padding: 10px 12px; }
+  .tile small { display: block; font-size: 11px; color: #D1D5DB; text-transform: uppercase; letter-spacing: .06em; }
+  .tile b { font-size: 19px; font-variant-numeric: tabular-nums; }
+  .tile.k { background: var(--kuning); color: var(--navy); } .tile.k small { color: var(--emas); }
+  .tile.p { background: #fff; color: var(--teks); border: 1px solid var(--garis); } .tile.p small { color: var(--abu); } .tile.p b { font-size: 15px; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; border: 1px solid var(--garis); background: #fff; color: var(--abu2); border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .chip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .chip span { opacity: .65; margin-left: 4px; font-variant-numeric: tabular-nums; }
+  .cari { position: relative; margin-bottom: 8px; }
+  .cari svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--abu); }
+  .cari input { padding-left: 38px; background: #fff; }
+
+  .order { display: block; position: relative; background: #fff; border-radius: 12px; padding: 12px 14px 12px 16px; margin-bottom: 8px; color: inherit; text-decoration: none;
+    box-shadow: var(--bayang); border: 1px solid rgba(17,24,39,.04); overflow: hidden; }
+  .order::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--garis); }
+  .order.s-Menunggu::before { background: #F59E0B; } .order.s-DP::before { background: #3B82F6; } .order.s-Lunas::before { background: #22C55E; }
+  .order.s-Selesai::before { background: var(--navy); } .order.s-Batal::before { background: #F87171; }
+  .order:active { background: #FCFCFA; }
+  .order .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .order .nm { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .order .ev { font-size: 13px; color: var(--abu2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 1px 0 6px; }
+  .order .meta { font-size: 12.5px; color: var(--abu); }
+  .nomor { font-family: var(--mono); font-size: 12px; letter-spacing: -.01em; }
+  .rp { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--teks); }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #F3F4F6; color: var(--abu2); white-space: nowrap; }
+  .b-Menunggu { background: var(--amber2); color: var(--amber); } .b-DP { background: var(--biru2); color: #1E40AF; }
+  .b-Lunas { background: var(--hijau2); color: #166534; } .b-Selesai { background: var(--navy); color: #fff; } .b-Batal { background: var(--merah2); color: #991B1B; }
+
+  /* detail */
+  .kepala { background: var(--navy); color: #fff; border-radius: var(--r); padding: 14px; margin-bottom: 10px; }
+  .kepala .nomor { color: var(--kuning); font-size: 13px; }
+  .kepala h2 { margin: 2px 0 2px; font-size: 19px; line-height: 1.25; }
+  .kepala .ev { color: #D1D5DB; font-size: 13.5px; }
+  .kepala table td { color: #E5E7EB; padding: 3px 0; } .kepala table td:first-child { color: #9CA3AF; }
+  .kepala .tot td { border-color: rgba(255,255,255,.15); color: #fff; }
+  .langkah { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 12px 0 4px; }
+  .langkah div { font-size: 11px; color: #9CA3AF; text-align: center; }
+  .langkah div::before { content: ''; display: block; height: 4px; border-radius: 4px; background: rgba(255,255,255,.15); margin-bottom: 5px; }
+  .langkah .on { color: #fff; } .langkah .on::before { background: var(--kuning); }
+  .dok { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dok a, a.tautan { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border-radius: 10px; background: var(--kuning2); color: var(--navy); font-size: 13.5px; font-weight: 600; text-decoration: none; }
+  .ben { border: 1px solid var(--garis); border-radius: 12px; padding: 10px; margin-bottom: 8px; background: #fff; }
+  .ben .t { font-size: 12px; color: var(--abu); margin: 4px 0 6px; } .ben .lewat { color: var(--merah); font-weight: 700; }
+  .kembali { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--abu2); font-size: 14px; font-weight: 600; padding: 4px 0 10px; cursor: pointer; }
+  .agenda .ben { border-left: 3px solid var(--kuning); }
+  a.agi { display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; font-size: 13.5px; line-height: 1.5; }
+  a.agi .agi-isi { flex: 1; min-width: 0; }
+  a.agi svg { width: 18px; height: 18px; color: var(--abu); flex: none; }
+  a.agi:active { background: #FCFCFA; }
+  .agenda .kat { font-size: 12.5px; font-weight: 700; margin: 12px 0 6px; color: var(--navy); }
+
+  /* navigasi bawah */
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,.97); border-top: 1px solid var(--garis);
+    display: grid; grid-template-columns: 1fr 88px 1fr; align-items: end; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); z-index: 6; }
+  nav button { border: 0; background: none; padding: 6px 4px; font-size: 11.5px; color: var(--abu); display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 600; font-family: inherit; cursor: pointer; }
+  nav button svg { width: 22px; height: 22px; }
+  nav button.on { color: var(--navy); }
+  nav button.on svg { color: var(--navy); }
+  nav #nBaru { position: relative; top: -14px; }
+  nav #nBaru .fab { width: 54px; height: 54px; border-radius: 16px; background: var(--kuning); color: var(--navy); display: grid; place-items: center; box-shadow: 0 6px 16px rgba(255,200,10,.45), 0 0 0 4px var(--bg); }
+  nav #nBaru .fab svg { width: 26px; height: 26px; }
+  .hide { display: none !important; }
+  details summary { cursor: pointer; font-size: 14px; color: var(--abu2); padding: 8px 0 2px; font-weight: 600; }
+  .load { text-align: center; color: var(--abu); padding: 20px; }
+  .sk { border-radius: 12px; height: 78px; margin-bottom: 8px; background: linear-gradient(90deg, #ECEAE4 25%, #F6F5F1 50%, #ECEAE4 75%); background-size: 200% 100%; animation: sk 1.2s infinite; }
+  @keyframes sk { to { background-position: -200% 0; } }
+  .kosong { text-align: center; padding: 28px 16px; color: var(--abu); }
+  .kosong b { display: block; color: var(--teks); margin-bottom: 4px; }
+  #baruVersi { background: var(--kuning); color: var(--navy); font-weight: 700; font-size: 13.5px; padding: 10px 14px; border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-192.png" alt="">
+  <div class="judul"><b>HTGO Admin</b><div id="sync"><i></i><span>Siap</span></div></div>
+  <button id="btnPasang" class="hide" onclick="pasang()">Pasang aplikasi</button>
+  <button class="ikon-btn" id="btnSegar" aria-label="Muat ulang data" onclick="segarkan(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+</header>
+<div class="wrap">
+  <div id="baruVersi" class="hide" onclick="location.reload()">Versi baru HTGO Admin tersedia. Ketuk untuk memuat.</div>
+  <div id="msg"></div>
+
+  <!-- LOGIN -->
+  <div id="vLogin" class="card hide">
+    <h3>Masuk</h3>
+    <label>Kode admin</label>
+    <input id="kode" autocomplete="off" placeholder="dari menu Buat kode admin HP">
+    <button class="btn pri" onclick="masuk()">Masuk</button>
+    <p class="hint">Kode disimpan di HP ini saja.</p>
+  </div>
+
+  <!-- ORDER BARU -->
+  <div id="vBaru" class="hide">
+    <div id="bannerEdit" class="msg warn hide"></div>
+    <div class="card" id="boxChat">
+      <h3>Tempel chat WA / format cepat</h3>
+      <textarea id="chat" placeholder="Tempel chat WhatsApp, atau teks format cepat (Nama: …, Tanggal: …, Unit: …)"></textarea>
+      <button class="btn ai" id="btnAi" onclick="bacaChat(this)">Baca &amp; isi form</button>
+      <p class="hint">Teks format cepat langsung terbaca dalam 1 detik tanpa AI. Chat biasa dibaca AI (beberapa detik). Cek dulu sebelum menyimpan.</p>
+      <details><summary>Format cepat</summary>
+        <p class="hint">Salin perintah di bawah, tempel ke ChatGPT / Claude bersama chat penyewa, lalu tempel hasilnya ke kotak di atas. Bisa juga ketik sendiri formatnya.</p>
+        <button class="btn sec" type="button" onclick="salinFormat(true)">Salin perintah untuk ChatGPT / Claude</button>
+        <button class="btn sec" type="button" onclick="salinFormat(false)">Salin format kosong</button>
+      </details>
+    </div>
+    <div id="catatanAi"></div>
+
+    <div class="card">
+      <h3>Order</h3>
+      <label>Jenis</label>
+      <select id="jenis" onchange="aturJenis()">
+        <option>Sewa</option>
+        <option value="Sponsorship">Supporting Partner (potongan sponsorship)</option>
+        <option value="Official Partner">Official Partner (gratis seluruh unit)</option>
+      </select>
+      <div class="grid">
+        <div><label>Nama penanggung jawab *</label><input id="nama"></div>
+        <div><label>No. WA *</label><input id="wa" inputmode="tel"></div>
+      </div>
+      <label>Event / organisasi</label><input id="event">
+      <label>Area pemakaian</label><input id="area" placeholder="Padang">
+      <div class="grid">
+        <div><label>Mulai pakai *</label><input id="mulai" type="date"></div>
+        <div><label>Selesai pakai *</label><input id="selesai" type="date"></div>
+        <div><label>Hari ditagih</label><input id="hariOverride" type="number" min="1" placeholder="otomatis"></div>
+        <div><label>DP (%)</label><input id="dpPersen" type="number" min="0" max="100"></div>
+      </div>
+      <label>Catatan jadwal</label><input id="catatanJadwal" placeholder="contoh: 18 & 21 Nov, tidak berurutan">
+    </div>
+
+    <div class="card">
+      <h3>Unit</h3>
+      <div id="items"></div>
+      <button class="btn sec" type="button" onclick="tambahItem()">+ Tambah unit</button>
+    </div>
+
+    <div class="card" id="boxSewa">
+      <h3>Pengiriman & diskon</h3>
+      <div class="grid">
+        <div><label>Pengiriman</label><select id="pengiriman"><option>Ambil sendiri</option><option>Diantar</option></select></div>
+        <div><label>Ongkir (Rp)</label><input id="ongkir" type="number" min="0"></div>
+      </div>
+      <label>Alamat antar</label><input id="alamat">
+      <div id="boxNego">
+        <div class="grid">
+          <div><label>Diskon nego (Rp)</label><input id="diskonNego" type="number" min="0"></div>
+          <div><label>Alasan</label><input id="alasanDiskon"></div>
+        </div>
+        <p class="hint">Diskon nego menggantikan harga paket &amp; diskon otomatis.</p>
+      </div>
+    </div>
+
+    <div class="card hide" id="boxSponsor">
+      <h3>Sponsorship</h3>
+      <div class="grid">
+        <div><label>Jabatan PJ</label><input id="s_jabatan"></div>
+        <div><label>Perkiraan peserta</label><input id="s_peserta" type="number" min="0"></div>
+      </div>
+      <div id="boxPotongan" class="grid">
+        <div><label>Unit gratis</label><input id="spGratis" type="number" min="0"></div>
+        <div><label>Diskon unit lain (%)</label><input id="spDiskon" type="number" min="0" max="100"></div>
+      </div>
+      <h3 style="margin-top:16px">Benefit untuk HTGO</h3>
+      <div id="editor"></div>
+      <button class="btn sec" type="button" onclick="tambahBenefit()">+ Tambah benefit custom</button>
+    </div>
+
+    <div id="hasilHitung"></div>
+    <button class="btn sec" onclick="hitung(this)">Hitung</button>
+    <button class="btn pri" id="btnSimpan" onclick="simpan(this)" disabled>Simpan</button>
+    <button class="btn sec" onclick="kosongkan()">Kosongkan form</button>
+  </div>
+
+  <!-- DAFTAR -->
+  <div id="vDaftar" class="hide">
+    <div id="ringkas" class="ringkas"></div>
+    <div id="agenda"></div>
+    <div class="cari"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="cari" type="search" placeholder="Cari nama, event, atau nomor" oninput="renderDaftar()"></div>
+    <div id="chips" class="chips"></div>
+    <div id="daftar"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+  </div>
+
+  <!-- LAPORAN -->
+  <div id="vLaporan" class="hide">
+    <div class="card">
+      <h3>Laporan</h3>
+      <div class="grid">
+        <div><label>Periode</label><select id="lJenis" onchange="aturPeriode()"><option value="bulan">Bulanan</option><option value="kuartal">Kuartalan</option><option value="tahun">Tahunan</option></select></div>
+        <div><label>Tahun</label><select id="lTahun"></select></div>
+      </div>
+      <div id="lKeBox"><label id="lKeLabel">Bulan</label><select id="lKe"></select></div>
+      <button class="btn pri" onclick="lihatLaporan(this)">Lihat ringkasan</button>
+    </div>
+    <div id="lapHasil"></div>
+  </div>
+
+  <!-- DETAIL -->
+  <div id="vDetail" class="hide">
+    <div id="detail"><div class="load">Memuat…</div></div>
+  </div>
+</div>
+
+<nav id="nav" class="hide">
+  <button id="nDaftar" onclick="buka('vDaftar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Order</button>
+  <button id="nBaru" onclick="orderBaru()" aria-label="Order baru"><span class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Order baru</button>
+  <button id="nLaporan" onclick="buka('vLaporan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Laporan</button>
+</nav>
+
+<script>
+  // Link web app Apps Script HTGO (sama dengan halaman cek)
+  const API = 'https://script.google.com/macros/s/AKfycbzYBBL37YkibfEe3INvefDVe2GSbxhdAfxJiWAPRLqkBh89KCPSMp01sQ0WKgT8diWS/exec';
+
+  const $ = id => document.getElementById(id);
+  const v = id => $(id).value;
+  const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const APP_VERSI = '2026-11-29e';
+  let KEY = '';
+  try { KEY = localStorage.getItem('htgo_key') || ''; } catch (e) { /* mode privat */ }
+  let F = null, ED = [], ORDERS = [], DET = null, SP = null, EDK = [], EDIT = null, FILTER = 'aktif', TERAKHIR = 0, CARI = { q: '', hasil: [] };
+
+  // Data terakhir disimpan di HP supaya aplikasi langsung tampil, lalu diperbarui diam-diam dari server.
+  const simpanLokal = (k, x) => { try { localStorage.setItem('htgo_' + k, JSON.stringify(x)); } catch (e) { /* penuh / privat */ } };
+  const ambilLokal = k => { try { return JSON.parse(localStorage.getItem('htgo_' + k) || 'null'); } catch (e) { return null; } };
+
+  let SIBUK = 0;
+  function statusSync(teks, kelas) { const el = $('sync'); el.className = kelas || ''; el.querySelector('span').textContent = teks; }
+  function jam() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0'); }
+
+  async function api(aksi, data, no) {
+    SIBUK++; statusSync(/^(simpan|prosesDP|prosesLunas|prosesKembali|ubahOrder|buat)/.test(aksi) ? 'Menyimpan…' : 'Memperbarui…', 'jalan');
+    try {
+      const res = await fetch(API, {
+        method: 'POST', credentials: 'omit', redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ key: KEY, aksi: aksi, no: no || '', data: data === undefined ? null : data }),
+      });
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.error || 'Gagal');
+      if (--SIBUK === 0) statusSync('Tersinkron ' + jam());
+      return j.hasil;
+    } catch (e) {
+      if (--SIBUK === 0) statusSync(navigator.onLine === false ? 'Offline' : 'Gagal terhubung', 'gagal');
+      if (e instanceof TypeError) throw new Error('Tidak bisa terhubung ke server. Cek internet lalu coba lagi.');
+      throw e;
+    }
+  }
+
+  function pesan(teks, jenis, html) {
+    $('msg').innerHTML = teks ? '<div class="msg ' + (jenis || 'ok') + '">' + (html ? teks : esc(teks)) + '</div>' : '';
+    if (teks) window.scrollTo(0, 0);
+  }
+  async function jalan(btn, fn) {
+    const t = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="putar"></span>Memproses…'; }
+    try { return await fn(); }
+    catch (e) { pesan(e.message || String(e), 'err'); }
+    finally { if (btn) { btn.disabled = false; btn.innerHTML = t; } }
+  }
+
+  /* ---------- MASUK & NAVIGASI ---------- */
+  function siapkanUI() { $('nav').classList.remove('hide'); kosongkan(true); aturPeriode(true); buka('vDaftar'); }
+
+  async function mulai() {
+    if (!KEY) { tampilkan('vLogin'); return; }
+    const c = ambilLokal('init');
+    if (c && c.form) {   // tampil seketika dari data terakhir
+      F = c.form; ORDERS = c.orders || []; siapkanUI();
+      const ag = ambilLokal('agenda'); if (ag) renderAgenda(ag);
+      statusSync('Memperbarui…', 'jalan');
+    }
+    try {
+      const r = await api('init');
+      F = r.form; ORDERS = r.orders; simpanLokal('init', r); TERAKHIR = Date.now();
+      setTimeout(() => siapkanDetail(true), 1500);
+      if (!c || !c.form) siapkanUI();
+      else {
+        // daftar unit / harga berubah (mis. unit baru): siapkan ulang form yang masih kosong
+        if (!EDIT && !v('nama') && JSON.stringify(c.form) !== JSON.stringify(r.form)) kosongkan(true);
+        renderDaftar();
+      }
+      muatAgenda();
+    } catch (e) {
+      if (/kode admin/i.test(e.message)) {
+        try { localStorage.removeItem('htgo_key'); localStorage.removeItem('htgo_init'); } catch (x) { /* abaikan */ }
+        KEY = ''; $('nav').classList.add('hide'); tampilkan('vLogin'); pesan(e.message, 'err');
+      } else if (!c || !c.form) { tampilkan('vLogin'); pesan(e.message, 'err'); }
+      else pesan('Menampilkan data terakhir. ' + e.message, 'warn');
+    }
+  }
+  function masuk() { KEY = v('kode').trim(); try { localStorage.setItem('htgo_key', KEY); } catch (e) { /* abaikan */ } pesan(''); mulai(); }
+
+  /** Ambil data terbaru dari server tanpa mengganggu layar. */
+  async function segarkan(manual) {
+    if (!KEY || !F) return;
+    try {
+      ORDERS = await api('daftar'); TERAKHIR = Date.now();
+      siapkanDetail(manual);
+      simpanLokal('init', { form: F, orders: ORDERS });
+      if (!$('vDaftar').classList.contains('hide')) renderDaftar();
+      muatAgenda();
+      if (!$('vDetail').classList.contains('hide') && DET) bukaDetail(DET.no, true, true);
+      if (manual) pesan('');
+    } catch (e) { if (manual) pesan(e.message, 'err'); }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - TERAKHIR > 60000) segarkan(false); });
+  function tampilkan(id) { ['vLogin', 'vBaru', 'vDaftar', 'vDetail', 'vLaporan'].forEach(x => $(x).classList.toggle('hide', x !== id)); }
+  function buka(id) {
+    tampilkan(id); pesan('');
+    $('nBaru').classList.toggle('on', id === 'vBaru'); $('nLaporan').classList.toggle('on', id === 'vLaporan');
+    $('nDaftar').classList.toggle('on', id === 'vDaftar' || id === 'vDetail');
+    if (id === 'vDaftar') renderDaftar();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- FORM ORDER ---------- */
+  function kosongkan(diam) {
+    ['chat', 'nama', 'wa', 'event', 'area', 'mulai', 'selesai', 'hariOverride', 'catatanJadwal', 'ongkir', 'alamat',
+      'diskonNego', 'alasanDiskon', 's_jabatan', 's_peserta'].forEach(i => $(i).value = '');
+    $('jenis').value = 'Sewa'; $('pengiriman').value = 'Ambil sendiri';
+    $('dpPersen').value = F.dpPersen; $('spGratis').value = F.spGratis; $('spDiskon').value = F.spDiskon;
+    $('items').innerHTML = ''; tambahItem();
+    $('catatanAi').innerHTML = ''; $('hasilHitung').innerHTML = ''; $('btnSimpan').disabled = true;
+    EDIT = null; $('jenis').disabled = false;
+    $('bannerEdit').classList.add('hide'); $('boxChat').classList.remove('hide');
+    aturJenis(true);
+    if (!diam) pesan('');
+  }
+  function orderBaru() {
+    if (EDIT && !confirm('Batalkan perubahan order ' + EDIT + '?')) return;
+    if (EDIT) kosongkan(true);
+    buka('vBaru');
+  }
+
+  function tambahItem(it) {
+    const d = document.createElement('div');
+    d.className = 'item';
+    d.innerHTML = '<select class="u" onchange="aturEar(this)">' + F.units.map(u => '<option value="' + u.kode + '">' + esc(u.nama) + ' (' + rp(u.harga) + ')</option>').join('') + '</select>' +
+      '<input class="q" type="number" min="1" value="1" inputmode="numeric">' +
+      '<button class="x" type="button" onclick="this.parentElement.remove(); ubah()">&times;</button>' +
+      '<label class="ear"><input type="checkbox" class="e" checked onchange="ubah()"> <span></span></label>' +
+      '<a href="#" class="sesiLink" style="grid-column:1/-1;font-size:13px;color:#1D4ED8" onclick="bukaSesi(this.parentElement); return false;">+ Tanggal khusus untuk unit ini (jadwal per sesi)</a>' +
+      '<div class="sesiBox hide" style="grid-column:1/-1"><div class="grid"><div><input class="s" placeholder="Nama sesi, mis. Futsal"></div>' +
+      '<div><input class="t" placeholder="Tanggal, mis. 21, 22, 28 Nov" oninput="cekSesi(this.closest(\'.item\'))"></div></div><div class="hint th"></div></div>';
+    $('items').appendChild(d);
+    if (it) {
+      d.querySelector('.u').value = it.kode; d.querySelector('.q').value = it.qty; d.querySelector('.e').checked = it.earpiece !== false;
+      if (it.tanggal && it.tanggal.length) {
+        d.querySelector('.s').value = it.sesi || '';
+        d.querySelector('.t').value = it.tanggalTeks || it.tanggal.map(t => t.slice(8, 10) + '/' + t.slice(5, 7) + '/' + t.slice(0, 4)).join(', ');
+        bukaSesi(d);
+      }
+    }
+    aturEar(d.querySelector('.u'));
+  }
+  function bukaSesi(d) { d.querySelector('.sesiBox').classList.remove('hide'); d.querySelector('.sesiLink').classList.add('hide'); cekSesi(d); }
+  function cekSesi(d) {
+    const tg = daftarTanggal(d.querySelector('.t').value);
+    d.querySelector('.th').textContent = tg.length ? tg.length + ' hari: ' + tg.map(t => +t.slice(8, 10) + '/' + +t.slice(5, 7)).join(', ') : 'Kosongkan jika unit ini dipakai di periode utama.';
+  }
+  function aturEar(sel) {
+    const u = F.units.find(x => x.kode === sel.value), d = sel.parentElement, cb = d.querySelector('.e'), sp = d.querySelector('.ear span');
+    if (u.earpiece === 'Opsional') { cb.disabled = false; sp.textContent = 'Pakai earpiece (+' + rp(u.hargaEarpiece) + ')'; }
+    else { cb.disabled = true; cb.checked = u.earpiece === 'Termasuk'; sp.textContent = 'Earpiece ' + u.earpiece.toLowerCase(); }
+    ubah();
+  }
+
+  let jenisLalu = '';
+  function aturJenis(paksa) {
+    const j = v('jenis'), sp = j !== 'Sewa', op = j === 'Official Partner';
+    $('boxSponsor').classList.toggle('hide', !sp);
+    $('boxPotongan').classList.toggle('hide', j !== 'Sponsorship');
+    $('boxNego').classList.toggle('hide', sp);
+    $('dpPersen').disabled = op;
+    $('btnSimpan').textContent = EDIT ? 'Simpan perubahan' : op ? 'Simpan & buat surat kerja sama' : 'Simpan & buat invoice';
+    if (sp && (paksa === true || j !== jenisLalu)) { ED = JSON.parse(JSON.stringify(op ? F.benefitGratis : F.benefitSupporting)); renderEditor(); }
+    jenisLalu = j; ubah();
+  }
+
+  function renderEditor() {
+    $('editor').innerHTML = ED.map((b, i) =>
+      '<div class="ben"><label style="margin:0"><input type="checkbox" ' + (b.aktif !== false ? 'checked' : '') + ' onchange="ED[' + i + '].aktif=this.checked"> Dipakai</label>' +
+      '<input style="margin-top:6px" value="' + esc(b.nama) + '" oninput="ED[' + i + '].nama=this.value" placeholder="Isi benefit">' +
+      '<div class="grid"><div><label>Tenggat</label><select onchange="ED[' + i + '].tenggat=this.value; renderEditor()">' +
+      F.pilihanTenggat.map(t => '<option value="' + t[0] + '"' + (b.tenggat === t[0] ? ' selected' : '') + '>' + esc(t[1]) + '</option>').join('') + '</select>' +
+      (b.tenggat === 'lain' ? '<input style="margin-top:6px" value="' + esc(b.tenggatTeks || '') + '" oninput="ED[' + i + '].tenggatTeks=this.value" placeholder="Tulis tenggat">' : '') +
+      '</div><div><label>Bukti</label><input value="' + esc(b.bukti || '') + '" oninput="ED[' + i + '].bukti=this.value"></div></div></div>').join('');
+  }
+  function tambahBenefit() { ED.push({ id: '', nama: '', tenggat: 'acara', tenggatTeks: '', bukti: '', aktif: true }); renderEditor(); }
+
+  let TIMER_HITUNG = 0, TOKEN_HITUNG = 0, PREVIEW = null;
+  function ubah() {
+    $('btnSimpan').disabled = true; PREVIEW = null; TOKEN_HITUNG++;
+    clearTimeout(TIMER_HITUNG);
+    const siap = v('nama').trim() && v('wa').trim() && document.querySelector('#items .item') &&
+      ((v('mulai') && v('selesai')) || [...document.querySelectorAll('#items .t')].some(t => t.value.trim()));
+    $('hasilHitung').innerHTML = siap ? '<div class="card"><div class="hint" style="display:flex;gap:8px;align-items:center"><span class="putar"></span>Menghitung otomatis…</div></div>' : '';
+    if (siap) TIMER_HITUNG = setTimeout(() => hitung(null, true), 900);   // dihitung sendiri setelah berhenti mengetik
+  }
+  document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#vBaru') && !e.target.closest('#editor') && e.target.id !== 'chat') ubah(); });
+
+  function kumpulkan() {
+    const d = {};
+    ['jenis', 'dpPersen', 'nama', 'wa', 'event', 'area', 'mulai', 'selesai', 'hariOverride', 'catatanJadwal', 'pengiriman',
+      'ongkir', 'alamat', 'diskonNego', 'alasanDiskon', 'spGratis', 'spDiskon'].forEach(i => d[i] = v(i));
+    d.items = [...document.querySelectorAll('#items .item')].map(x => ({ kode: x.querySelector('.u').value, qty: x.querySelector('.q').value, earpiece: x.querySelector('.e').checked,
+      sesi: x.querySelector('.s').value.trim(), tanggal: daftarTanggal(x.querySelector('.t').value) }));
+    const semua = [].concat(...d.items.map(i => i.tanggal)).sort();
+    if (semua.length) { if (!d.mulai) d.mulai = semua[0]; if (!d.selesai) d.selesai = semua[semua.length - 1]; }
+    d.sponsor = { jabatan: v('s_jabatan'), peserta: v('s_peserta') };
+    d.benefit = d.jenis !== 'Sewa' ? ED : [];
+    if (EDIT) d.editNo = EDIT;
+    return d;
+  }
+
+  async function bacaChat(btn) {
+    const lokal = bacaFormat(v('chat'));
+    if (lokal) { isiForm(lokal, 'Terisi dari format cepat. Cek ulang sebelum menyimpan.'); return; }
+    $('catatanAi').innerHTML = '';
+    await jalan(btn, async () => {
+      try {
+        const r = await api('bacaChat', { chat: v('chat') });
+        isiForm(r, 'Sudah diisi AI. Cek ulang sebelum menyimpan.');
+      } catch (e) {
+        $('catatanAi').innerHTML = '<div class="msg err"><b>Chat belum terbaca.</b><br>' + esc(e.message) + '<br><br>Alternatif: buka "Format cepat" di atas, atau isi form manual.</div>';
+        $('catatanAi').scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  }
+
+  function isiForm(r, judul) {
+      $('jenis').value = r.jenis; aturJenis(true);
+      ['nama', 'wa', 'event', 'area', 'mulai', 'selesai', 'hariOverride', 'catatanJadwal', 'alamat', 'ongkir', 'diskonNego', 'alasanDiskon'].forEach(i => $(i).value = r[i] || '');
+      $('pengiriman').value = r.pengiriman;
+      if (r.dpPersen) $('dpPersen').value = r.dpPersen;
+      if (r.spGratis !== '') $('spGratis').value = r.spGratis;
+      if (r.spDiskon !== '') $('spDiskon').value = r.spDiskon;
+      $('s_jabatan').value = r.sponsor.jabatan || ''; $('s_peserta').value = r.sponsor.peserta || '';
+      $('items').innerHTML = '';
+      (r.items.length ? r.items : [null]).forEach(it => tambahItem(it));
+      const semua = [].concat(...r.items.map(i => i.tanggal || [])).sort();
+      if (semua.length) { if (!$('mulai').value) $('mulai').value = semua[0]; if (!$('selesai').value) $('selesai').value = semua[semua.length - 1]; }
+      if (r.jenis !== 'Sewa' && r.benefit && r.benefit.length) { ED = r.benefit; renderEditor(); }
+      $('catatanAi').innerHTML = judul ? '<div class="msg warn"><b>' + esc(judul) + '</b>' +
+        (r.catatan && r.catatan.length ? '<br>• ' + r.catatan.map(esc).join('<br>• ') : '') + '</div>' : '';
+      ubah();
+      if (judul) $('catatanAi').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  /* ---------- FORMAT CEPAT (dibaca langsung di HP, tanpa AI) ---------- */
+  function teksFormat() {
+    return 'Jenis: Sewa\nNama: \nWA: \nEvent: \nArea: Padang\nTanggal: \nUnit: \nPengiriman: Ambil sendiri\nAlamat: \nOngkir: \nDiskon: \nDP: ' + F.dpPersen;
+  }
+  function salinFormat(prompt) {
+    const unit = F.units.map(u => u.kode + ' = ' + u.nama).join('; ');
+    const t = prompt
+      ? 'Ubah chat WhatsApp penyewa HT di bawah menjadi PERSIS format berikut. Isi hanya dari chat; kosongkan jika tidak ada. Balas hanya formatnya, tanpa penjelasan.\n' +
+        '- Jenis: Sewa / Supporting Partner / Official Partner\n- Tanggal: contoh "18-20 Nov 2026" (berurutan) atau "18 & 21 Nov 2026" (tidak berurutan)\n' +
+        '- Unit: pakai kode, contoh "10 WLN, 2 TOA". Tulis "tanpa earpiece" jika tidak pakai earpiece. Kode unit: ' + unit + '\n' +
+        '- Jika jumlah unit berbeda per tanggal (beberapa sesi), kosongkan "Tanggal" dan tulis Unit per baris:\n  Unit:\n  - Opening (16 Nov 2026): 10 WLN\n  - Futsal (21, 22, 28, 29 Nov & 6 Des 2026): 5 WLN\n' +
+        '- Pakai kesepakatan TERAKHIR di chat (koreksi menggantikan info sebelumnya).\n' +
+        '- Pengiriman: Ambil sendiri / Diantar. Ongkir & Diskon dalam rupiah, alasan diskon di dalam kurung.\n' +
+        '- Untuk sponsor tambahkan baris: Unit gratis, Diskon unit lain (%), Jabatan, Peserta.\n\n' + teksFormat() + '\n\nCHAT:\n'
+      : teksFormat();
+    salinTeks(t);
+    if (!prompt && !v('chat').trim()) $('chat').value = teksFormat();
+    pesan(prompt ? 'Perintah disalin. Tempel di ChatGPT / Claude, lalu tempel chat penyewa di bawahnya.' : 'Format disalin.');
+  }
+
+  const BLN = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, aug: 8, ags: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
+  function iso(y, m, d) { return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+  function tahunDekat(m, d, y) {
+    if (y) return y < 100 ? 2000 + y : y;
+    const now = new Date(), t = new Date(now.getFullYear(), m - 1, d);
+    return t < new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30) ? now.getFullYear() + 1 : now.getFullYear();
+  }
+  function bacaTanggal(s) {
+    const out = []; let rentang = /(-|–|s\.?\s?d|sampai|hingga)/i.test(s.replace(/\d{4}-\d{1,2}-\d{1,2}/g, ''));
+    let m, re = /(\d{4})-(\d{1,2})-(\d{1,2})/g;
+    while ((m = re.exec(s))) out.push(iso(+m[1], +m[2], +m[3]));
+    if (!out.length) {
+      re = /\b(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?\b/g;
+      while ((m = re.exec(s))) out.push(iso(tahunDekat(+m[2], +m[1], m[3] ? +m[3] : 0), +m[2], +m[1]));
+    }
+    if (!out.length) {
+      re = /((?:\d{1,2}\s*(?:-|–|&|,|dan|s\.?\s?d\.?|sampai|hingga)\s*)*\d{1,2})\s*([a-z]{3,})\.?(?:\s+(\d{4}))?/gi;
+      while ((m = re.exec(s))) {
+        const b = BLN[m[2].slice(0, 3).toLowerCase()]; if (!b) continue;
+        m[1].match(/\d{1,2}/g).forEach(d => out.push(iso(tahunDekat(b, +d, m[3] ? +m[3] : 0), b, +d)));
+      }
+    }
+    out.sort();
+    if (!out.length) return null;
+    const r = { mulai: out[0], selesai: out[out.length - 1] };
+    if (out.length > 2 || (!rentang && out.length === 2)) {
+      const hari = (new Date(r.selesai) - new Date(r.mulai)) / 864e5 + 1;
+      if (hari !== out.length) { r.hariOverride = out.length; r.catatanJadwal = s.trim(); }
+    }
+    return r;
+  }
+  /** Semua tanggal dalam teks, rentang diuraikan: "21, 22, 28 Nov & 3-5 Des" -> [2026-11-21, ..., 2026-12-05] */
+  function daftarTanggal(s) {
+    s = String(s || ''); const out = {}; let m, re;
+    re = /(\d{4})-(\d{1,2})-(\d{1,2})/g; while ((m = re.exec(s))) out[iso(+m[1], +m[2], +m[3])] = 1;
+    re = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/g; while ((m = re.exec(s))) out[iso(tahunDekat(+m[2], +m[1], m[3] ? +m[3] : 0), +m[2], +m[1])] = 1;
+    re = /((?:\d{1,2}\s*(?:-|–|&|,|dan|s\.?\s?d\.?|sampai|hingga)\s*)*\d{1,2})\s*([a-z]{3,})\.?(?:\s+(\d{4}))?/gi;
+    while ((m = re.exec(s))) {
+      const b = BLN[m[2].slice(0, 3).toLowerCase()]; if (!b) continue;
+      const tok = m[1].split(/\s*(-|–|s\.?\s?d\.?|sampai|hingga|&|,|dan)\s*/i);
+      for (let i = 0; i < tok.length; i += 2) {
+        const d = +tok[i], rentang = i >= 2 && /^(-|–|s|sampai|hingga)/i.test(tok[i - 1]);
+        const awal = rentang ? +tok[i - 2] + 1 : d;
+        for (let x = awal; x <= d; x++) out[iso(tahunDekat(b, x, m[3] ? +m[3] : 0), b, x)] = 1;
+      }
+    }
+    return Object.keys(out).sort();
+  }
+  function angka(s) {
+    s = String(s || '').toLowerCase().replace(/\s/g, '');
+    const m = s.match(/(\d+(?:[.,]\d+)*)(rb|ribu|k|jt|juta)?/); if (!m) return '';
+    let n = m[2] ? Number(m[1].replace(',', '.')) : Number(m[1].replace(/[.,]/g, ''));
+    if (m[2] === 'rb' || m[2] === 'ribu' || m[2] === 'k') n *= 1000;
+    if (m[2] === 'jt' || m[2] === 'juta') n *= 1e6;
+    return Math.round(n) || '';
+  }
+  function cariUnit(t) {
+    t = t.toLowerCase();
+    const kata = t.replace(/\b(ht|unit|pcs|buah|pakai|tanpa|dengan|plus|earpiece|ear|headset)\b/g, ' ').split(/[^a-z0-9]+/).filter(x => x.length >= 3);
+    return F.units.find(u => t.indexOf(u.kode.toLowerCase()) >= 0) ||
+      F.units.find(u => kata.some(k => u.nama.toLowerCase().indexOf(k) >= 0)) || null;
+  }
+  function bacaFormat(teks) {
+    const KEY = [['jenis', /^jenis/], ['nama', /^(nama|pj|penanggung)/], ['wa', /^(wa|no\.? ?wa|hp|no\.? ?hp|telp|telepon|kontak)/],
+      ['event', /^(event|acara|organisasi|kegiatan)/], ['area', /^(area|lokasi)/], ['mulai', /^(mulai|tgl mulai|tanggal mulai)/],
+      ['selesai', /^(selesai|tgl selesai|tanggal selesai)/], ['tanggal', /^(tanggal|tgl|jadwal pakai)/], ['hari', /^hari/],
+      ['jadwal', /^(catatan jadwal|jadwal)/], ['tambahan', /^tambahan/], ['gratis', /^unit gratis/], ['dskSp', /^diskon unit/], ['unit', /^(unit|barang|ht)/], ['earpiece', /^earpiece/], ['pengiriman', /^(pengiriman|antar|kirim)/],
+      ['alamat', /^alamat/], ['ongkir', /^ongkir/], ['diskon', /^(diskon|potongan)/],
+      ['alasan', /^alasan/], ['dp', /^dp/], ['jabatan', /^jabatan/], ['peserta', /^peserta/]];
+    const f = {}, unitBaris = [];
+    let dalamUnit = false;
+    teks = teks.split(/^\s*(contoh pengisian|pilihan unit)/im)[0];   // abaikan contoh dari template WA bila ikut tersalin
+    teks.split(/\r?\n/).forEach(b => {
+      if (!b.trim()) return;
+      const m = b.replace(/^[\s\-*•]+/, '').match(/^([A-Za-z .\/]{2,25}?)\s*[:=]\s*(.*)$/);
+      const hit = m && KEY.find(x => x[1].test(m[1].trim().toLowerCase()));
+      if (!hit) { if (dalamUnit) unitBaris.push(b); return; }
+      dalamUnit = hit[0] === 'unit' && !m[2].trim();
+      if (!(hit[0] in f)) f[hit[0]] = m[2].trim();
+    });
+    if (Object.keys(f).length < 3 || !('unit' in f || f.tanggal || f.mulai)) return null;
+
+    const catatan = [];
+    const jn = (f.jenis || '').toLowerCase();
+    const r = { jenis: /official/.test(jn) ? 'Official Partner' : /(support|sponsor)/.test(jn) ? 'Sponsorship' : 'Sewa',
+      nama: f.nama || '', wa: f.wa || '', event: f.event || '', area: f.area || '', alamat: f.alamat || '',
+      hariOverride: angka(f.hari), catatanJadwal: f.jadwal || '', ongkir: angka(f.ongkir), diskonNego: '', alasanDiskon: f.alasan || '',
+      dpPersen: angka(f.dp), spGratis: f.gratis !== undefined ? angka(f.gratis) : '', spDiskon: f.dskSp !== undefined ? angka(f.dskSp) : '',
+      sponsor: { jabatan: f.jabatan || '', peserta: angka(f.peserta) }, items: [], catatan: catatan };
+    if (f.diskon) { r.diskonNego = angka(f.diskon); const a = f.diskon.match(/\(([^)]+)\)/); if (a && !r.alasanDiskon) r.alasanDiskon = a[1]; }
+    const t = bacaTanggal(f.tanggal || [f.mulai, f.selesai].filter(Boolean).join(' - ')) || {};
+    r.mulai = t.mulai || ''; r.selesai = t.selesai || '';
+    if (t.hariOverride && !r.hariOverride) r.hariOverride = t.hariOverride;
+    if (t.catatanJadwal && !r.catatanJadwal) r.catatanJadwal = t.catatanJadwal;
+    if (!r.mulai) catatan.push('Tanggal tidak terbaca, isi manual.');
+    const p = (f.pengiriman || '').toLowerCase();
+    r.pengiriman = /(antar|kirim|ya)/.test(p) && !/ambil/.test(p) ? 'Diantar' : 'Ambil sendiri';
+    if (r.pengiriman === 'Diantar' && !r.alamat) { const a = f.pengiriman.replace(/^(di)?antar(kan)?\s*(ke)?\s*/i, '').trim(); if (a) r.alamat = a; }
+    const tanpaEar = /^(tidak|tanpa|no|ga)/i.test(f.earpiece || '');
+    const tambahUnit = (teksUnit, sesi, tanggal) => teksUnit.split(/,|;|\bdan\b/i).map(x => x.trim()).filter(Boolean).forEach(x => {
+      // "(tipe dipilihkan HTGO)", "(1 set)" dari katalog online: keterangan di dalam kurung tidak ikut dibaca sebagai nama unit
+      const bebas = /(dipilihkan|terserah|bebas)/i.test(x);
+      x = x.replace(/\([^)]*\)/g, ' ').trim();
+      const q = (x.match(/\d+/) || [0])[0];
+      let u = cariUnit(x.replace(/\d+/, ''));
+      if (!u && !/[a-z]{3,}/i.test(x.replace(/\b(unit|ht|pcs|buah)\b/gi, ''))) {
+        u = F.units[0];
+        catatan.push(bebas ? 'Jenis HT dipilihkan HTGO: sementara diisi ' + u.nama + ', ganti sesuai stok.' : 'Jenis HT tidak disebut, dipilih ' + u.nama + '.');
+      }
+      if (!u || !(+q > 0)) { catatan.push('Unit "' + x + '" tidak dikenali, isi manual.'); return; }
+      r.items.push({ kode: u.kode, qty: +q, earpiece: !(tanpaEar || /tanpa\s*(ear|headset)/i.test(x)), sesi: sesi || '', tanggal: tanggal || [] });
+    });
+    if (f.unit) tambahUnit(f.unit);
+    if (f.tambahan) tambahUnit(f.tambahan);
+    unitBaris.forEach(b => {   // jadwal per sesi: "- Futsal (21, 22, 28 Nov & 6 Des): 5 WLN"
+      const ln = b.replace(/^\s*[-*•]\s*|^\s*\d+[.)]\s+/, '').trim(), i = ln.lastIndexOf(':');
+      const kiri = i > 0 ? ln.slice(0, i) : '', kanan = i > 0 ? ln.slice(i + 1) : ln;
+      const tanggal = daftarTanggal(kiri);
+      const sesi = (kiri.match(/\(/) ? kiri.replace(/\(.*?\)/g, '') : kiri.replace(/\d+|\b(jan|feb|mar|apr|mei|jun|jul|agu|ags|aug|sep|okt|oct|nov|des|dec)[a-z]*\b|&|,|-|–|\bdan\b/gi, '')).replace(/\s+/g, ' ').trim();
+      tambahUnit(kanan.replace(/\.$/, ''), sesi, tanggal);
+    });
+    const semua = [].concat(...r.items.map(i => i.tanggal)).sort();
+    if (semua.length && !r.mulai) { r.mulai = semua[0]; r.selesai = semua[semua.length - 1]; const k = catatan.indexOf('Tanggal tidak terbaca, isi manual.'); if (k >= 0) catatan.splice(k, 1); }
+    if (!r.items.length) catatan.push('Unit belum terisi.');
+    return r;
+  }
+
+  async function hitung(btn, diam) {
+    const token = ++TOKEN_HITUNG;
+    clearTimeout(TIMER_HITUNG);
+    await jalan(btn, async () => {
+      let r;
+      try { r = await api('preview', kumpulkan()); }
+      catch (e) {
+        if (token !== TOKEN_HITUNG) return;
+        if (diam) { $('hasilHitung').innerHTML = '<div class="msg warn">' + esc(e.message) + '</div>'; return; }
+        throw e;
+      }
+      if (token !== TOKEN_HITUNG) return;   // form sudah berubah lagi
+      PREVIEW = r;
+      const op = v('jenis') === 'Official Partner';
+      let h = '<div class="card"><h3>Rincian</h3><table>';
+      r.baris.forEach(b => { h += '<tr><td>' + esc(b.nama) + ' × ' + b.qty + ' × ' + (b.hari || r.hari) + ' hr' +
+        (b.jadwal ? '<br><span class="hint">' + esc((b.sesi ? b.sesi + ': ' : '') + b.jadwal) + '</span>' : '') + '</td><td>' + rp(b.jumlah) + '</td></tr>'; });
+      if (r.mulai && r.mulai !== v('mulai')) $('mulai').value = r.mulai;
+      if (r.selesai && r.selesai !== v('selesai')) $('selesai').value = r.selesai;
+      h += '<tr><td>Harga normal</td><td>' + rp(r.subtotal) + '</td></tr>';
+      if (r.ongkir) h += '<tr><td>Ongkir</td><td>' + rp(r.ongkir) + '</td></tr>';
+      if (r.diskonOtomatis) h += '<tr><td>' + esc(r.keterangan) + '</td><td>-' + rp(r.diskonOtomatis) + '</td></tr>';
+      if (r.diskonNego) h += '<tr><td>Diskon nego</td><td>-' + rp(r.diskonNego) + '</td></tr>';
+      h += '<tr class="tot"><td>Total</td><td>' + rp(r.total) + '</td></tr>';
+      if (!op) h += '<tr><td>DP ' + r.dpPersen + '% (s.d. ' + esc(r.jatuhTempo) + ')</td><td>' + rp(r.dp) + '</td></tr>';
+      h += '</table><p class="hint">Ambil mulai ' + esc(r.ambil) + ' · kembali maks. ' + esc(r.kembali) + '</p>';
+      if (v('jenis') !== 'Sewa') h += '<p class="hint">Nilai sponsorship ' + rp(r.nilaiSponsor) + '</p>';
+      if (r.saran && r.saran.length) h += '<div class="msg" style="background:var(--kuning2);color:var(--navy);border-color:#FDE68A;margin-top:10px"><b>Tawarkan ke penyewa</b><br>' +
+        r.saran.map(esc).join('<br>') + '</div>';
+      if (r.stok.length) h += '<div class="msg warn">' + r.stok.map(esc).join('<br>') + '</div>';
+      $('hasilHitung').innerHTML = h + '</div>';
+      $('btnSimpan').disabled = false;
+    });
+  }
+
+  async function simpan(btn) {
+    if (EDIT) return simpanUbah(btn);
+    await jalan(btn, async () => {
+      const d = kumpulkan(); d.tundaDokumen = true;
+      const r = await api('simpan', d);
+      const jenisDok = r.gratis ? 'surat kerja sama' : 'invoice';
+      if (!r.tunda) {   // server lama: dokumen langsung dibuat
+        pesan('Order <b>' + esc(r.no) + '</b> tersimpan.<br>' + (r.url ? dokLink(r.nama, r.url) : esc(r.gagalInvoice || r.gagalSurat || '')), 'ok', true);
+      } else {
+        pesan('Order <b>' + esc(r.no) + '</b> tersimpan. <span class="putar" style="display:inline-block;vertical-align:-3px"></span> Membuat ' + jenisDok + '…', 'ok', true);
+        const no = r.no;
+        api(r.gratis ? 'buatSuratSponsor' : 'buatInvoice', null, no)
+          .then(x => { pesan('Order <b>' + esc(no) + '</b> tersimpan.<br>' + dokLink(x.nama, x.url), 'ok', true); if (DET && DET.no === no) bukaDetail(no, true, true); })
+          .catch(e => pesan('Order ' + esc(no) + ' tersimpan, tetapi ' + jenisDok + ' gagal dibuat: ' + esc(e.message) + '. Tekan "Buat invoice" di bawah.', 'warn', true));
+      }
+      ORDERS.unshift({ no: r.no, nama: d.nama, event: d.event, jenis: d.jenis, status: 'Menunggu DP', total: PREVIEW ? PREVIEW.total : 0,
+        sisa: PREVIEW ? PREVIEW.total : 0, mulai: '' });
+      kosongkan(true);
+      bukaDetail(r.no, true);
+      api('daftar').then(o => { ORDERS = o; simpanLokal('init', { form: F, orders: o }); }).catch(() => {});
+    });
+    $('btnSimpan').disabled = true;
+  }
+
+  async function simpanUbah(btn) {
+    await jalan(btn, async () => {
+      const no = EDIT;
+      const r = await api('ubahOrder', kumpulkan(), no);
+      ORDERS = await api('daftar');
+      kosongkan(true);
+      await bukaDetail(no, true);
+      pesan(esc(r.pesan) + (r.url ? '<br>' + dokLink(r.nama, r.url) : ''), 'ok', true);
+    });
+  }
+
+  async function mulaiUbah(btn) {
+    await jalan(btn, async () => {
+      const r = await api('dataEdit', null, DET.no);
+      kosongkan(true);
+      EDIT = r.no;
+      isiForm(r, '');
+      $('jenis').disabled = true;
+      $('dpPersen').value = r.dpPersen;
+      if (r.jenis !== 'Sewa' && r.benefit.length) { ED = r.benefit.map(b => Object.assign({}, b)); renderEditor(); }
+      $('boxChat').classList.add('hide');
+      $('bannerEdit').innerHTML = '<b>Mengubah order ' + esc(r.no) + '</b> (' + esc(r.status) + ')<br>Ubah yang perlu, tekan <b>Hitung</b>, lalu <b>Simpan perubahan</b>. Nomor order tetap sama; invoice/surat dibuat ulang sebagai revisi.' +
+        (r.dpBayar ? '<br>DP sudah dibayar ' + rp(r.dpBayar) + '.' : '') + (r.kunciBenefit ? '<br>Daftar benefit dikunci (tagihan selisih sudah dibuat).' : '') +
+        '<br><a href="#" onclick="batalUbah(); return false;">Batal ubah</a>';
+      $('bannerEdit').classList.remove('hide');
+      aturJenis();
+      tampilkan('vBaru'); $('nBaru').classList.add('on'); $('nDaftar').classList.remove('on');
+      window.scrollTo(0, 0);
+    });
+  }
+  function batalUbah() { const no = EDIT; kosongkan(true); bukaDetail(no); }
+
+  function dokLink(nama, url) {
+    return '<div class="dok" style="margin:6px 0"><b style="font-size:14px">' + esc(nama) + '</b><br>' +
+      '<a href="#" style="font-weight:bold" onclick="bagikan(this, \'' + url + '\', \'' + esc(nama).replace(/'/g, '') + '\'); return false;">Kirim PDF</a>' +
+      '<a href="' + url + '" target="_blank">Buka</a>' +
+      '<a href="#" onclick="salin(\'' + url + '\'); return false;">Salin link</a></div>';
+  }
+
+  // Bagikan PDF sebagai file (+ pesan) lewat menu Bagikan HP. Ketuk pertama: siapkan file, ketuk kedua: kirim.
+  const BERKAS = {};
+  async function bagikan(el, url, nama) {
+    if (!BERKAS[url]) {
+      const t = el.textContent; el.textContent = 'Menyiapkan…';
+      try {
+        const r = await api('ambilPdfUmum', { url: url });
+        const bin = atob(r.base64), arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        BERKAS[url] = new File([arr], r.nama, { type: 'application/pdf' });
+        el.textContent = 'Kirim sekarang ➜';
+      } catch (e) { el.textContent = t; pesan(e.message, 'err'); }
+      return;
+    }
+    const teks = $('waTeks') ? v('waTeks') : '';
+    if (teks) {
+      salinTeks(teks);
+      pesan('Pesan sudah disalin. Di WhatsApp, tekan lama kolom keterangan → Tempel, lalu kirim.', 'warn');
+    }
+    const data = { files: [BERKAS[url]], text: teks };
+    if (navigator.canShare && navigator.canShare(data)) {
+      try { await navigator.share(data); el.textContent = 'Terkirim ✓'; }
+      catch (e) { if (e.name !== 'AbortError') pesan('Gagal membuka menu Bagikan: ' + e.message, 'err'); }
+    } else if (navigator.canShare && navigator.canShare({ files: [BERKAS[url]] })) {
+      await navigator.share({ files: [BERKAS[url]] }).catch(() => {});
+      if (teks) salinTeks(teks);
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(BERKAS[url]); a.download = BERKAS[url].name; a.click();
+      if (teks) salinTeks(teks);
+      pesan('HP ini tidak mendukung kirim file langsung. PDF sudah diunduh dan pesan disalin; lampirkan manual di WA.', 'warn');
+    }
+  }
+  function salinTeks(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(() => {}); }
+  function salin(t) { navigator.clipboard.writeText(t).then(() => pesan('Link disalin. Tempel di chat WA penyewa.')); }
+
+  /* ---------- DAFTAR ---------- */
+  async function muatDaftar() { await segarkan(true); }
+  const FILTERS = [
+    ['aktif', 'Aktif', o => o.status !== 'Selesai' && o.status !== 'Batal'],
+    ['menunggu', 'Menunggu DP', o => o.status === 'Menunggu DP' || o.status === 'Draft'],
+    ['dp', 'Sudah DP', o => o.status === 'DP Diterima'],
+    ['lunas', 'Unit keluar', o => o.status === 'Lunas'],
+    ['selesai', 'Selesai', o => o.status === 'Selesai'],
+    ['batal', 'Batal', o => o.status === 'Batal'],
+    ['semua', 'Semua', () => true],
+  ];
+  function setFilter(k) { FILTER = k; renderDaftar(); }
+  function renderDaftar() {
+    renderRingkas();
+    const q = v('cari').toLowerCase();
+    const cocok = o => !q || (o.no + ' ' + o.nama + ' ' + o.event).toLowerCase().indexOf(q) >= 0;
+    $('chips').innerHTML = FILTERS.map(f => '<button class="chip' + (FILTER === f[0] ? ' on' : '') + '" onclick="setFilter(\'' + f[0] + '\')">' + f[1] +
+      '<span>' + ORDERS.filter(o => f[2](o) && cocok(o)).length + '</span></button>').join('');
+    const fn = (FILTERS.find(f => f[0] === FILTER) || FILTERS[0])[2];
+    const list = ORDERS.filter(o => fn(o) && cocok(o));
+    // Order lama (di luar 50 terbaru) dicari langsung di server
+    let infoCari = '';
+    if (q.length >= 3) {
+      if (CARI.q === q) CARI.hasil.forEach(o => { if (fn(o) && !list.some(x => x.no === o.no)) list.push(o); });
+      else {
+        infoCari = '<div class="hint" style="text-align:center;margin:-2px 0 8px">Mencari juga di order lama…</div>';
+        clearTimeout(CARI.t);
+        CARI.t = setTimeout(() => api('cari', { q: q }).then(h => { CARI = { q: q, hasil: h }; if (v('cari').toLowerCase() === q) renderDaftar(); }).catch(() => {}), 600);
+      }
+    }
+    $('daftar').innerHTML = infoCari + (list.length ? list.map(o =>
+      '<a class="order s-' + String(o.status).split(' ')[0] + '" href="#" onclick="bukaDetail(\'' + o.no + '\'); return false;">' +
+      '<div class="row"><span class="nm">' + esc(o.nama) + '</span>' + badge(o.status, o.jenis) + '</div>' +
+      '<div class="ev">' + esc(o.event || '—') + '</div>' +
+      '<div class="row meta"><span><span class="nomor">' + esc(o.no) + '</span> · ' + esc(o.mulai) + '</span>' +
+      '<span class="rp">' + (o.jenis === 'Official Partner' ? 'Official Partner' : rp(o.total)) + '</span></div></a>').join('')
+      : '<div class="kosong"><b>' + (q ? 'Tidak ditemukan' : 'Belum ada order di sini') + '</b>' + (q ? 'Coba kata lain atau pilih filter "Semua".' : 'Order baru akan muncul di sini.') + '</div>');
+  }
+  function renderRingkas() {
+    const aktif = ORDERS.filter(o => o.status !== 'Selesai' && o.status !== 'Batal');
+    const tunggu = aktif.filter(o => o.status === 'Menunggu DP' && o.jenis !== 'Official Partner');
+    const piutang = aktif.filter(o => o.jenis !== 'Official Partner').reduce((n, o) => n + (o.sisa || 0), 0);
+    $('ringkas').innerHTML = '<div class="tile"><small>Aktif</small><b>' + aktif.length + '</b></div>' +
+      '<div class="tile k"><small>Menunggu DP</small><b>' + tunggu.length + '</b></div>' +
+      '<div class="tile p"><small>Belum dibayar</small><b>' + rp(piutang) + '</b></div>';
+  }
+  function labelStatus(st, jenis) {
+    if (jenis === 'Official Partner') return ({ 'Menunggu DP': 'Menunggu serah terima', 'Draft': 'Menunggu serah terima', 'Lunas': 'Unit diserahkan' }[st] || st);
+    return st;
+  }
+  function badge(st, jenis) { return '<span class="badge b-' + String(st).split(' ')[0] + '">' + esc(labelStatus(st, jenis)) + '</span>'; }
+
+  /* ---------- DETAIL / KELOLA ---------- */
+  function pakaiInfo(no, r) {
+    DET = r.status; SP = r.sponsor; DET.no = no;
+    PESAN = r.pesan ? { tanpa: r.pesan.tanpa, dengan: r.pesan.dengan } : { tanpa: '', dengan: '' }; WA = r.pesan ? r.pesan.wa : '';
+  }
+  function simpanDetail(no, r) {
+    const c = ambilLokal('detail') || {}, w = ambilLokal('detailWaktu') || {};
+    delete c[no]; c[no] = r; w[no] = Date.now();
+    const k = Object.keys(c); while (k.length > 40) { const x = k.shift(); delete c[x]; delete w[x]; }
+    simpanLokal('detail', c); simpanLokal('detailWaktu', w);
+  }
+  function terapkanInfo(no, x) {   // detail baru dari server (mis. hasil aksi) langsung ditampilkan
+    simpanDetail(no, x);
+    if (DET && DET.no === no && !$('vDetail').classList.contains('hide')) { pakaiInfo(no, x); EDK = []; renderDetail(); }
+  }
+
+  /** Menyiapkan detail order aktif di belakang layar, supaya saat dipencet langsung tampil. */
+  let PREFETCH_TERAKHIR = 0;
+  function siapkanDetail(paksa) {
+    if (!KEY || (!paksa && Date.now() - PREFETCH_TERAKHIR < 300000)) return;
+    PREFETCH_TERAKHIR = Date.now();
+    const w = ambilLokal('detailWaktu') || {}, c = ambilLokal('detail') || {};
+    const ag = (ambilLokal('agenda') || []).flatMap(b => b.isi.map(x => noAgenda(x))).filter(Boolean);
+    const aktif = ORDERS.filter(o => o.status !== 'Selesai' && o.status !== 'Batal').map(o => o.no);
+    const nos = ag.concat(aktif).filter((n, i, a) => a.indexOf(n) === i)
+      .filter(n => !c[n] || Date.now() - (w[n] || 0) > 600000).slice(0, 15);
+    if (!nos.length) return;
+    api('infoBanyak', { nos: nos }).then(h => Object.keys(h || {}).forEach(n => {
+      const lama = c[n];
+      simpanDetail(n, h[n]);
+      if (DET && DET.no === n && !$('vDetail').classList.contains('hide') && JSON.stringify(lama) !== JSON.stringify(h[n])) { pakaiInfo(n, h[n]); EDK = []; renderDetail(); }
+    })).catch(() => {});
+  }
+  function noAgenda(x) { return x.no || ((String(x.ref || '').match(/HTGO-\d{4}-\d+/) || [])[0]) || ''; }
+  let LIHAT = '';
+  async function bukaDetail(no, pertahankanPesan, diam) {
+    if (!diam) LIHAT = no;
+    if (!diam) {
+      tampilkan('vDetail'); if (!pertahankanPesan) pesan('');
+      $('nBaru').classList.remove('on'); $('nLaporan').classList.remove('on'); $('nDaftar').classList.add('on');
+      window.scrollTo(0, 0);
+    }
+    const c = (ambilLokal('detail') || {})[no];
+    if (!diam) {
+      if (c) { pakaiInfo(no, c); EDK = []; renderDetail(); }
+      else {
+        DET = null;
+        const o = ORDERS.find(x => x.no === no) || (CARI.hasil || []).find(x => x.no === no);
+        // kepala detail langsung tampil dari data daftar, sisanya menyusul
+        $('detail').innerHTML = '<button class="kembali" onclick="buka(\'vDaftar\')">&larr; Daftar order</button>' +
+          (o ? '<div class="kepala"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><span class="nomor">' + esc(o.no) + '</span>' + badge(o.status, o.jenis) + '</div>' +
+            '<h2>' + esc(o.nama) + '</h2><div class="ev">' + esc(o.event || '—') + '</div>' +
+            (o.jenis === 'Official Partner' ? '' : '<table style="margin-top:8px"><tr><td>Total</td><td>' + rp(o.total) + '</td></tr><tr class="tot"><td>Sisa</td><td>' + rp(o.sisa || 0) + '</td></tr></table>') + '</div>'
+            : '<div class="sk" style="height:150px"></div>') +
+          '<div class="sk" style="height:90px"></div><div class="sk" style="height:200px"></div>';
+      }
+    }
+    try {
+      const r = await api('info', null, no);
+      simpanDetail(no, r);
+      if ($('vDetail').classList.contains('hide') || LIHAT !== no) return;   // pengguna sudah membuka order lain
+      if (c && JSON.stringify(c) === JSON.stringify(r) && DET && DET.no === no) return;   // tidak ada perubahan
+      pakaiInfo(no, r); EDK = []; renderDetail();
+    } catch (e) { if (!diam) pesan(c ? 'Menampilkan data terakhir. ' + e.message : e.message, c ? 'warn' : 'err', false); }
+  }
+
+  async function aksi(nama, data, btn) {
+    const no = DET.no;
+    if (nama === 'prosesLunas' || nama === 'prosesDP') data = Object.assign({}, data, { tundaDokumen: true });
+    await jalan(btn, async () => {
+      const r = await api(nama, data, no);
+      const kwt = r && r.tundaKuitansi;
+      pesan(esc((r && r.pesan) || 'Selesai.') + (r && r.url ? '<br>' + dokLink(r.nama, r.url) : '') +
+        (kwt ? '<br><span class="putar" style="display:inline-block;vertical-align:-3px"></span> Membuat kuitansi…' : ''), 'ok', true);
+      if (r && r.info) terapkanInfo(no, r.info);   // detail terbaru ikut terkirim bersama hasil aksi
+      else { const x = await api('info', null, no); terapkanInfo(no, x); }
+      if (kwt) {   // kuitansi dibuat di belakang, layar tidak perlu menunggu
+        const teks = r.pesan;
+        api(kwt === 'DP' ? 'buatKuitansiDP' : 'buatKuitansiLunas', null, no)
+          .then(k => { pesan(esc(teks) + '<br>' + dokLink(k.nama, k.url), 'ok', true); if (k.info) terapkanInfo(no, k.info); })
+          .catch(e => pesan(esc(teks) + '<br>Kuitansi gagal dibuat: ' + esc(e.message) + '. Tekan "Buat kuitansi" di bagian Dokumen.', 'warn', true));
+      }
+      api('daftar').then(o => { ORDERS = o; simpanLokal('init', { form: F, orders: o }); }).catch(() => {});
+    });
+  }
+
+  function renderDetail() {
+    const d = DET, gr = d.gratis, st = d.status, belum = st === 'Menunggu DP' || st === 'Draft';
+    let h = '<button class="kembali" onclick="buka(\'vDaftar\')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Daftar order</button>';
+    const tahap = st === 'Batal' ? -1 : { 'Draft': 1, 'Menunggu DP': 1, 'DP Diterima': 2, 'Lunas': 3, 'Selesai': 4 }[st] || 1;
+    const lbl = gr ? ['Surat', 'Disepakati', 'Unit diserahkan', 'Kembali'] : ['Invoice', 'DP', 'Lunas & ambil', 'Kembali'];
+    h += '<div class="kepala"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><span class="nomor">' + esc(DET.no) + '</span>' + badge(st, gr ? 'Official Partner' : '') + '</div>' +
+      '<h2>' + esc(d.nama) + '</h2><div class="ev">' + esc(d.event || '—') + '</div>' +
+      (tahap > 0 ? '<div class="langkah">' + lbl.map((t, i) => '<div class="' + (i < tahap ? 'on' : '') + '">' + t + '</div>').join('') + '</div>' : '') +
+      '<table style="margin-top:8px"><tr><td>Unit</td><td>' + esc(d.unit) + '</td></tr><tr><td>Periode</td><td>' + esc(d.periode) + '</td></tr>' +
+      (gr ? '' : '<tr><td>Total</td><td>' + rp(d.total) + '</td></tr><tr><td>Sudah dibayar</td><td>' + rp(d.dpBayar + d.lunasBayar) + '</td></tr><tr class="tot"><td>Sisa</td><td>' + rp(d.sisa) + '</td></tr>') +
+      '</table></div>';
+
+    // dokumen
+    let dk = [];
+    if (!gr) {
+      if (d.linkInvoice) dk.push(dokLink('Invoice', d.linkInvoice));
+      dk.push('<span class="dok"><a href="#" onclick="aksi(\'buatInvoice\', null, null); return false;">' + (d.linkInvoice ? 'Buat ulang invoice' : 'Buat invoice') + '</a></span>');
+      if (d.linkKwtDp) dk.push(dokLink('Kuitansi DP', d.linkKwtDp)); else if (d.adaDp) dk.push('<span class="dok"><a href="#" onclick="aksi(\'buatKuitansiDP\', null, null); return false;">Buat kuitansi DP</a></span>');
+      if (!d.linkKwtL && !gr && (st === 'Lunas' || st === 'Selesai')) dk.push('<span class="dok"><a href="#" onclick="aksi(\'buatKuitansiLunas\', null, null); return false;">Buat kuitansi lunas</a></span>');
+      if (d.linkKwtL) dk.push(dokLink('Kuitansi lunas', d.linkKwtL));
+    }
+    if (SP && SP.linkSurat) dk.push(dokLink('Surat', SP.linkSurat));
+    if (SP && SP.linkTagihan) dk.push(dokLink('Tagihan selisih', SP.linkTagihan));
+    h += '<div class="card"><h3>Dokumen</h3><div class="dok">' + (dk.join('') || '<span class="hint">Belum ada dokumen.</span>') + '</div>' +
+      (d.jaminan ? '<p class="hint">Jaminan: ' + esc(d.jaminan) + '</p>' : '') + (d.notaFisik ? '<p class="hint">Nota fisik: ' + esc(d.notaFisik) + '</p>' : '') +
+      (d.kondisi ? '<p class="hint">Kembali: ' + esc(d.kondisi) + '</p>' : '') + '</div>';
+
+    // langkah pembayaran / serah terima
+    if (belum || st === 'DP Diterima') {
+      h += '<div class="card"><h3>' + (gr ? 'Serah terima unit' : st === 'DP Diterima' ? 'Pelunasan (saat unit diambil)' : 'Catat pembayaran') + '</h3>';
+      if (!gr && belum) h += '<label style="display:inline"><input type="radio" name="jb" value="DP" checked onchange="aturBayar()"> DP</label> &nbsp; <label style="display:inline"><input type="radio" name="jb" value="L" onchange="aturBayar()"> Lunas</label>';
+      h += '<div class="grid"><div><label>Tanggal</label><input id="b_tgl" type="date" value="' + d.hariIni + '"></div>' +
+        (gr ? '' : '<div><label>Nominal (Rp)</label><input id="b_nom" type="number"></div>') + '</div>' +
+        (gr ? '' : '<label>Metode</label><select id="b_met">' + d.metode.map(m => '<option>' + esc(m) + '</option>').join('') + '</select>') +
+        '<div id="b_lunas"><label>Jaminan</label><select id="b_jam"><option value="">Pilih…</option><option>KTP</option><option>SIM</option><option>KTM</option><option>Identitas lain</option></select>' +
+        (gr ? '' : '<label><input id="b_nota" type="checkbox"> Penyewa juga diberi nota fisik</label>') + '</div>' +
+        (d.sponsor && !d.followersOk ? '<div id="b_folBox"><div class="msg warn" style="margin:10px 0 0">Target followers belum dicentang terpenuhi.</div><label><input id="b_fol" type="checkbox"> Tetap lanjutkan</label></div>' : '') +
+        '<button class="btn pri" onclick="simpanBayar(this)">Simpan</button></div>';
+    }
+    if (st === 'Lunas') {
+      h += '<div class="card"><h3>Unit dikembalikan</h3><p class="hint">Batas: ' + esc(d.batasKembali) + '</p>' +
+        '<label>Tanggal kembali</label><input id="k_tgl" type="date" value="' + d.hariIni + '">' +
+        '<label><input id="k_baik" type="checkbox" checked onchange="$(\'k_box\').classList.toggle(\'hide\', this.checked)"> Lengkap & kondisi baik</label>' +
+        '<div id="k_box" class="hide"><label>Catatan masalah</label><input id="k_cat"></div>' +
+        '<button class="btn pri" onclick="aksi(\'prosesKembali\', {tanggal: v(\'k_tgl\'), kondisi: $(\'k_baik\').checked ? \'Baik semua\' : \'Ada masalah\', lengkap: true, catatan: $(\'k_baik\').checked ? \'\' : v(\'k_cat\')}, this)">Simpan</button></div>';
+    }
+    if (!gr && (st === 'Lunas' || st === 'Selesai') && !d.notaFisik) {
+      h += '<button class="btn sec" onclick="aksi(\'catatNotaFisik\', null, this)">Catat nota fisik diberikan</button>';
+    }
+
+    // pesan WA
+    h += '<div class="card"><h3>Kirim ke penyewa</h3>' +
+      '<label style="margin-top:0"><input type="checkbox" id="pakaiLink" onchange="gantiVersi()"> Sertakan link PDF di pesan (langsung ke nomor penyewa)</label>' +
+      '<textarea id="waTeks" style="min-height:200px">Menyiapkan pesan…</textarea>' +
+      '<button class="btn sec" onclick="salinPesan()">Salin pesan</button>' +
+      '<div class="grid"><button class="btn pri" onclick="kirimWa(true)">Kirim teks via WA Bisnis</button>' +
+      '<button class="btn sec" onclick="kirimWa(false)">Kirim teks via WA biasa</button></div>' +
+      '<p class="hint">Saat menekan <b>Kirim PDF</b>, pesan ini otomatis disalin. Di WhatsApp, tekan lama kolom keterangan lalu <b>Tempel</b>.</p></div>';
+
+    // sponsorship
+    if (SP) h += renderSponsor();
+
+    if (belum || st === 'DP Diterima') h += '<button class="btn sec" onclick="mulaiUbah(this)">Ubah order (tanggal, unit, antar, dll.)</button>' +
+      '<button class="btn del" onclick="batal(this)">Batalkan order</button>';
+    if (st === 'Batal') h += '<button class="btn pri" onclick="if (confirm(\'Aktifkan kembali order ini? Nomor order tetap sama.\')) aksi(\'aktifkanKembali\', null, this)">Aktifkan kembali order</button>';
+    $('detail').innerHTML = h;
+    if (belum || st === 'DP Diterima') aturBayar();
+    if (SP && $('editorK')) renderEditorK();
+    muatPesan();
+  }
+
+  let WA = '', PESAN = { tanpa: '', dengan: '' };
+  async function muatPesan() {
+    if (PESAN.tanpa) { gantiVersi(); return; }
+    const no = DET.no;   // cadangan bila server belum mengirim pesan bersama detail
+    try {
+      const a = await api('pesanWa', { tanpaLink: true }, no), b = await api('pesanWa', null, no);
+      if (DET.no !== no || !$('waTeks')) return;
+      PESAN = { tanpa: a.teks, dengan: b.teks }; WA = a.wa;
+      gantiVersi();
+    } catch (e) { if ($('waTeks')) $('waTeks').value = 'Pesan gagal disiapkan: ' + e.message; }
+  }
+  function gantiVersi() {
+    if (!PESAN.tanpa) return;
+    $('waTeks').value = $('pakaiLink').checked ? PESAN.dengan : PESAN.tanpa;
+  }
+  function salinPesan() {
+    const t = $('waTeks');
+    t.select(); t.setSelectionRange(0, 99999);
+    (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject())
+      .then(() => pesan('Pesan disalin. Tempel di chat WA penyewa.'))
+      .catch(() => { document.execCommand('copy'); pesan('Pesan disalin. Tempel di chat WA penyewa.'); });
+  }
+  function kirimWa(bisnis) {
+    const teks = encodeURIComponent(v('waTeks'));
+    const android = /android/i.test(navigator.userAgent);
+    if (android) {
+      // Membuka aplikasi tertentu: com.whatsapp.w4b = WhatsApp Business, com.whatsapp = WhatsApp biasa
+      const pkg = bisnis ? 'com.whatsapp.w4b' : 'com.whatsapp';
+      location.href = 'intent://send/?phone=' + (WA || '') + '&text=' + teks + '#Intent;scheme=whatsapp;package=' + pkg +
+        ';S.browser_fallback_url=' + encodeURIComponent('https://wa.me/' + (WA || '') + '?text=' + v('waTeks')) + ';end';
+    } else {
+      window.open('https://wa.me/' + (WA || '') + '?text=' + teks, '_blank');
+    }
+  }
+
+  function aturBayar() {
+    if (DET.gratis) return;
+    const r = document.querySelector('input[name=jb]:checked');
+    const lunas = !r || r.value === 'L';
+    $('b_nom').value = lunas ? DET.sisa : DET.dpRencana;
+    $('b_lunas').classList.toggle('hide', !lunas);
+    if ($('b_folBox')) $('b_folBox').classList.toggle('hide', !lunas);
+  }
+  function simpanBayar(btn) {
+    if (DET.gratis) return aksi('prosesSerahTerima', { tanggal: v('b_tgl'), jaminan: v('b_jam'), abaikanFollowers: $('b_fol') ? $('b_fol').checked : false }, btn);
+    const r = document.querySelector('input[name=jb]:checked');
+    if (r && r.value === 'DP') return aksi('prosesDP', { tanggal: v('b_tgl'), nominal: v('b_nom'), metode: v('b_met'), buatKuitansi: false }, btn);
+    aksi('prosesLunas', { tanggal: v('b_tgl'), nominal: v('b_nom'), metode: v('b_met'), jaminan: v('b_jam'), nota: $('b_nota') ? $('b_nota').checked : false,
+      abaikanFollowers: $('b_fol') ? $('b_fol').checked : false }, btn);
+  }
+  function batal(btn) { const a = prompt('Alasan pembatalan:'); if (a !== null) aksi('batalkanOrder', a, btn); }
+
+  function renderSponsor() {
+    const s = SP, kunci = s.statusBenefit === 'Tagih selisih' || s.statusBenefit === 'Selisih dibayar';
+    let h = '<div class="card"><h3>' + (s.gratis ? 'Official Partner' : 'Supporting Partner') + ' · ' + esc(s.statusBenefit) + '</h3>';
+    if (!s.gratis) h += '<p class="hint">Nilai sponsorship ' + rp(s.nilai) + '</p>';
+    h += '<button class="btn sec" style="margin-top:0" onclick="aksi(\'buatSuratSponsor\', null, this)">Buat / perbarui surat</button>';
+    if (!kunci) h += '<details><summary>Ubah daftar benefit</summary><div id="editorK"></div>' +
+      '<button class="btn sec" type="button" onclick="EDK.push({id:\'\',nama:\'\',tenggat:\'acara\',tenggatTeks:\'\',bukti:\'\',aktif:true}); renderEditorK()">+ Tambah benefit</button>' +
+      '<button class="btn pri" onclick="aksi(\'simpanDaftarBenefit\', {daftar: EDK}, this)">Simpan daftar benefit</button></details>';
+    h += '<h3 style="margin-top:14px">Checklist benefit</h3>' + s.benefit.map(b =>
+      '<div class="ben"><label style="margin:0"><input type="checkbox" id="c_' + b.kol + '"' + (b.ok ? ' checked' : '') + (kunci ? ' disabled' : '') + '> <b>' + esc(b.nama) + '</b></label>' +
+      '<div class="t' + (b.lewat ? ' lewat' : '') + '">' + esc(b.tenggat) + (b.lewat ? ' (lewat)' : '') + '</div>' +
+      '<input id="i_' + b.kol + '" placeholder="Bukti: link / keterangan" value="' + esc(b.bukti) + '"' + (kunci ? ' disabled' : '') + '></div>').join('');
+    if (!kunci && s.statusBenefit !== 'Terpenuhi') h += '<button class="btn pri" onclick="simpanCek(this)">Simpan checklist</button>';
+    const kurang = s.benefit.filter(b => !b.ok).length;
+    if (kunci) {
+      h += '<p class="hint">Tagihan selisih <b>' + rp(s.tagihan) + '</b>: ' + esc(s.tidakTerpenuhi) + (s.selisihDibayar ? ' (dibayar ' + esc(s.selisihDibayar) + ')' : '') + '</p>';
+      if (s.statusBenefit === 'Tagih selisih' && !s.linkTagihan) h += '<button class="btn del" onclick="aksi(\'buatTagihanSelisih\', null, this)">Buat PDF tagihan</button>';
+      if (s.statusBenefit === 'Tagih selisih') h += '<label>Tanggal selisih dibayar</label><input id="tglSel" type="date" value="' + s.hariIni + '"><button class="btn pri" onclick="aksi(\'catatSelisihDibayar\', v(\'tglSel\'), this)">Catat selisih dibayar</button>';
+    } else if (kurang && s.statusBenefit !== 'Terpenuhi') {
+      h += '<p class="hint">' + kurang + ' benefit belum dipenuhi. Selisih yang bisa ditagih: <b>' + rp(s.perkiraanSelisih) + '</b>.</p>' +
+        '<button class="btn del" onclick="if (confirm(\'Buat tagihan selisih? Checklist akan dikunci.\')) aksi(\'buatTagihanSelisih\', null, this)">Buat tagihan selisih</button>';
+    }
+    return h + '</div>';
+  }
+  function simpanCek(btn) {
+    aksi('simpanBenefit', { benefit: SP.benefit.map(b => ({ kol: b.kol, ok: $('c_' + b.kol).checked, bukti: v('i_' + b.kol) })) }, btn);
+  }
+  function renderEditorK() {
+    if (!EDK.length || EDK._no !== DET.no) { EDK = SP.daftar.map(b => Object.assign({}, b)); EDK._no = DET.no; }
+    $('editorK').innerHTML = EDK.map((b, i) =>
+      '<div class="ben"><label style="margin:0"><input type="checkbox" ' + (b.aktif ? 'checked' : '') + ' onchange="EDK[' + i + '].aktif=this.checked"> Dipakai</label>' +
+      '<input style="margin-top:6px" value="' + esc(b.nama) + '" oninput="EDK[' + i + '].nama=this.value">' +
+      '<div class="grid"><div><label>Tenggat</label><select onchange="EDK[' + i + '].tenggat=this.value; renderEditorK()">' +
+      SP.pilihanTenggat.map(t => '<option value="' + t[0] + '"' + (b.tenggat === t[0] ? ' selected' : '') + '>' + esc(t[1]) + '</option>').join('') + '</select>' +
+      (b.tenggat === 'lain' ? '<input style="margin-top:6px" value="' + esc(b.tenggatTeks || '') + '" oninput="EDK[' + i + '].tenggatTeks=this.value">' : '') +
+      '</div><div><label>Bukti</label><input value="' + esc(b.bukti || '') + '" oninput="EDK[' + i + '].bukti=this.value"></div></div></div>').join('');
+  }
+
+  async function muatAgenda() {
+    try { const ag = await api('agenda'); simpanLokal('agenda', ag); renderAgenda(ag); } catch (e) { /* abaikan */ }
+  }
+  function renderAgenda(ag) {
+    const n = ag.reduce((a, b) => a + b.isi.length, 0);
+    $('agenda').innerHTML = ag.length ? '<details class="card agenda" open><summary style="list-style:none;padding:0"><h3 style="margin:0">Agenda hari ini · ' + n + '</h3></summary>' +
+      ag.map(b => '<div class="kat">' + esc(b.judul) + ' (' + b.isi.length + ')</div>' +
+        b.isi.map(x => { const no = noAgenda(x);
+          return '<a class="ben agi" href="#"' + (no ? ' onclick="bukaDetail(\'' + no + '\'); return false;"' : '') + '><div class="agi-isi"><b>' + esc(x.judul) + '</b>' +
+          (x.status ? ' <span class="badge ' + (x.penting ? 'b-Batal' : 'b-Menunggu') + '">' + esc(x.status) + '</span>' : '') + '<br>' +
+          x.baris.map(esc).join('<br>') + '<div class="hint nomor">' + esc(x.ref) + '</div></div>' +
+          (no ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>' : '') + '</a>'; }).join('')).join('') + '</details>' : '';
+  }
+
+  function aturPeriode(awal) {
+    const now = new Date(), j = v('lJenis');
+    if (awal === true) {
+      $('lTahun').innerHTML = [0, 1, 2].map(i => '<option>' + (now.getFullYear() - i) + '</option>').join('');
+    }
+    const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $('lKeBox').classList.toggle('hide', j === 'tahun');
+    $('lKeLabel').textContent = j === 'kuartal' ? 'Kuartal' : 'Bulan';
+    $('lKe').innerHTML = j === 'kuartal'
+      ? ['I (Jan–Mar)', 'II (Apr–Jun)', 'III (Jul–Sep)', 'IV (Okt–Des)'].map((q, i) => '<option value="' + (i + 1) + '"' + (Math.floor(now.getMonth() / 3) === i ? ' selected' : '') + '>Kuartal ' + q + '</option>').join('')
+      : bulan.map((b, i) => '<option value="' + (i + 1) + '"' + (now.getMonth() === i ? ' selected' : '') + '>' + b + '</option>').join('');
+  }
+  function periode() { return { jenis: v('lJenis'), tahun: v('lTahun'), ke: v('lKe') }; }
+  const persen = n => n === null || n === undefined ? '' : ' <span class="hint">(' + (n >= 0 ? '+' : '') + n + '%)</span>';
+
+  async function lihatLaporan(btn) {
+    await jalan(btn, async () => {
+      const r = await api('laporanRingkas', periode());
+      const I = r.invoice;
+      $('lapHasil').innerHTML = '<div class="card"><h3>' + esc(r.label) + '</h3><table>' +
+        '<tr><td>Kas masuk</td><td><b>' + rp(r.kasMasuk) + '</b>' + persen(r.perubahan.kas) + '</td></tr>' +
+        '<tr><td>Order terkonfirmasi</td><td>' + r.jumlahOrder + persen(r.perubahan.order) + '</td></tr>' +
+        '<tr><td>Nilai order terkonfirmasi</td><td>' + rp(r.nilaiOrder) + '</td></tr>' +
+        '<tr><td>Unit-hari tersewa</td><td>' + r.unitHari + persen(r.perubahan.unitHari) + '</td></tr>' +
+        '<tr><td>Piutang</td><td>' + rp(r.totalPiutang) + '</td></tr>' +
+        (r.nilaiSponsor ? '<tr><td>Nilai sponsorship</td><td>' + rp(r.nilaiSponsor) + '</td></tr>' : '') + '</table>' +
+        '<h3 style="margin-top:14px">Invoice dibuat periode ini</h3><table>' +
+        '<tr><td>Jadi (sudah DP / lunas)</td><td>' + I.jadi + '</td></tr>' +
+        '<tr><td>Batal</td><td>' + I.batal + '</td></tr>' +
+        '<tr><td>Masih menunggu DP</td><td>' + I.tunggu + (I.nilaiTunggu ? ' <span class="hint">(' + rp(I.nilaiTunggu) + ')</span>' : '') + '</td></tr>' +
+        '<tr class="tot"><td>Tingkat jadi</td><td>' + (I.konversi === null ? '–' : I.konversi + '%') + '</td></tr></table>' +
+        '<p class="hint">Invoice yang belum DP dan order batal tidak dihitung sebagai order.</p>' +
+        (r.insight.length ? '<ul style="padding-left:18px;font-size:13px;margin:10px 0 0">' + r.insight.map(x => '<li style="margin-bottom:4px">' + esc(x) + '</li>').join('') + '</ul>' : '') +
+        '<button class="btn pri" onclick="pdfLaporan(this, false)">Buat PDF laporan lengkap</button>' +
+        '<button class="btn sec" onclick="pdfLaporan(this, true)">Buat & kirim PDF ke Telegram</button><div id="lapPdf"></div></div>';
+    });
+  }
+  async function pdfLaporan(btn, tg) {
+    await jalan(btn, async () => {
+      const r = await api('laporanPdf', Object.assign(periode(), { telegram: tg }));
+      $('lapPdf').innerHTML = '<div class="msg ok" style="margin-top:10px">' + esc(r.pesan) + '</div>' + dokLink(r.nama, r.url);
+    });
+  }
+
+  /* ---------- APLIKASI (PWA) ---------- */
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  let PROMPT = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PROMPT = e; $('btnPasang').classList.remove('hide'); });
+  window.addEventListener('appinstalled', () => $('btnPasang').classList.add('hide'));
+  function pasang() { if (!PROMPT) return; PROMPT.prompt(); PROMPT = null; $('btnPasang').classList.add('hide'); }
+  fetch('./?cekversi=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
+    const m = t.match(/APP_VERSI = '([^']+)'/);
+    if (m && m[1] !== APP_VERSI) $('baruVersi').classList.remove('hide');
+  }).catch(() => {});
+
+  mulai();
+</script>
+</body>
+</html>
