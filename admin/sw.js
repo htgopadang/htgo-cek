@@ -1,6 +1,6 @@
 // HTGO Admin: tampilan aplikasi disimpan di HP supaya terbuka instan (juga saat sinyal lemah).
 // Data order tetap diambil langsung dari server (tidak disimpan di sini).
-const VERSI = 'htgo-admin-v1';
+const VERSI = 'htgo-admin-v2';
 const FILE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
