@@ -109,7 +109,7 @@
   .tile.k { background: var(--kuning); } .tile.k small { color: var(--emas); }
   .tile.n { background: var(--navy); color: #fff; } .tile.n small { color: #9CA3AF; } .tile.n b { color: var(--kuning); }
   .tile.p b { font-size: 18px; margin-top: 6px; }
-  .aksi-cepat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  .aksi-cepat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
   .aksi-cepat button { background: #fff; border: 0; border-radius: 16px; padding: 12px 6px; box-shadow: var(--bayang); display: flex; flex-direction: column; align-items: center; gap: 6px;
     font-size: 12px; font-weight: 700; color: var(--navy2); cursor: pointer; transition: transform .15s var(--pegas); }
   .aksi-cepat button:active { transform: scale(.95); }
@@ -438,7 +438,8 @@
     <div id="tindak"></div>
     <div class="aksi-cepat">
       <button onclick="orderBaru(); setTimeout(() => $('chat').focus(), 300)"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.2 7.9L3 21l1.1-4.6A9 9 0 1 1 21 12z"/></svg></span>Tempel chat</button>
-      <button onclick="scanCekUnit()"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></span>Scan unit</button>
+      <button onclick="scanKembali()"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></span>Unit kembali</button>
+      <button onclick="scanCekUnit()"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></span>Cek unit</button>
       <button onclick="buka('vLaporan')"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Laporan</button>
     </div>
     <div class="dua-kol">
@@ -638,7 +639,7 @@
   const v = id => $(id).value;
   const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const APP_VERSI = '2026-11-30d';
+  const APP_VERSI = '2026-11-30e';
   let KEY = '';
   try { KEY = localStorage.getItem('htgo_key') || ''; } catch (e) { /* mode privat */ }
   let F = null, ED = [], ORDERS = [], DET = null, SP = null, EDK = [], EDIT = null, FILTER = 'aktif', TERAKHIR = 0, CARI = { q: '', hasil: [] };
@@ -1755,7 +1756,7 @@
       (ada.length && kurang.length ? '<p class="hint">' + kurang.map(x => esc(x.kode) + ' kurang ' + (x.butuh - x.terpasang.length)).join(', ') + '.</p>' : '') +
       '<div class="grid"><button class="btn pri" onclick="scanKeluar()">Scan unit keluar</button>' +
       '<button class="btn sec" onclick="bukaPilihNomor()">' + (ada.length ? 'Ubah manual' : 'Pilih manual') + '</button></div>' +
-      (ada.length && $('k_baik') ? '<button class="btn sec" onclick="scanKembali()">Scan unit kembali</button>' : '');
+      (ada.length && $('k_baik') ? '<button class="btn sec" onclick="scanKembali(DET.no)">Scan unit kembali</button>' : '');
   }
   function bukaPilihNomor() {
     PILIH = {}; NOMOR.forEach(x => { PILIH[x.kode] = x.terpasang.slice(); });
@@ -1816,17 +1817,20 @@
     statusScan('', 'Menyalakan kamera…'); gambarPanelScan();
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Kamera tidak didukung di browser ini.');
+      const lib = 'BarcodeDetector' in window ? Promise.resolve() : muatSkrip('scan-lib.js');   // dimuat bersamaan dengan kamera
       const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
       if (!SC || !SC.jalan) { s.getTracks().forEach(t => t.stop()); return; }
       SC.stream = s; const vid = $('scanVideo'); vid.srcObject = s; await vid.play();
       const tr = s.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {};
       if (cap.torch) $('scanSenter').classList.remove('hide');
+      if (cap.focusMode && cap.focusMode.indexOf('continuous') >= 0) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
       if ('BarcodeDetector' in window) {
         try { if ((await BarcodeDetector.getSupportedFormats()).indexOf('qr_code') >= 0) SC.det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { /* pakai jsQR */ }
       }
-      if (!SC.det) await muatSkrip('scan-lib.js');
-      statusScan('', cfg.awal || 'Siap. Dekatkan QR ke kotak kuning.');
-      loopScan();
+      if (!SC.det) { await lib; await muatSkrip('scan-lib.js'); }
+      if (!SC || !SC.jalan) return;
+      if (!SC.status || /Menyalakan/.test(SC.status)) { statusScan('', cfg.awal || 'Siap. Dekatkan QR ke kotak kuning.'); gambarPanelScan(); }
+      jadwalScan();
     } catch (e) {
       const izin = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
       $('scanBawah').innerHTML = '<div class="status salah"><i>!</i><span>' + (izin ? 'Izin kamera ditolak. Buka pengaturan situs di browser, izinkan Kamera, lalu coba lagi.' : esc(e.message || 'Kamera tidak bisa dibuka.')) + '</span></div>' +
@@ -1834,39 +1838,42 @@
     }
   }
   const kanvasScan = document.createElement('canvas');
-  async function loopScan() {
+  function jadwalScan() {
     if (!SC || !SC.jalan) return;
     const vid = $('scanVideo');
-    if (vid.readyState >= 2 && !SC.sibuk) {
-      SC.sibuk = true;
-      try {
-        let teks = '';
-        if (SC.det) {
-          const r = await SC.det.detect(vid); if (r && r.length) teks = r[0].rawValue;
-        } else if (window.jsQR) {
-          // potong bagian tengah (area kotak) lalu kecilkan: lebih cepat & lebih fokus
-          const w = vid.videoWidth, h = vid.videoHeight, sisi = Math.min(w, h) * 0.8, uk = Math.min(560, Math.round(sisi));
-          kanvasScan.width = kanvasScan.height = uk;
-          const cx = kanvasScan.getContext('2d', { willReadFrequently: true });
-          cx.drawImage(vid, (w - sisi) / 2, (h - sisi) / 2, sisi, sisi, 0, 0, uk, uk);
-          const r = jsQR(cx.getImageData(0, 0, uk, uk).data, uk, uk, { inversionAttempts: 'attemptBoth' });
-          if (r) teks = r.data;
-        }
-        if (teks) terimaScan(teks);
-      } catch (e) { /* frame berikutnya */ }
-      SC && (SC.sibuk = false);
-    }
-    setTimeout(() => requestAnimationFrame(loopScan), SC && SC.det ? 90 : 140);
+    if (vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(langkahScan); else requestAnimationFrame(langkahScan);
+  }
+  async function langkahScan() {
+    if (!SC || !SC.jalan) return;
+    const vid = $('scanVideo'), now = performance.now();
+    if (vid.readyState < 2 || now - (SC.tDecode || 0) < (SC.det ? 50 : 70)) { jadwalScan(); return; }
+    SC.tDecode = now;
+    try {
+      let teks = '';
+      if (SC.det) {
+        const r = await SC.det.detect(vid); if (r && r.length) teks = r[0].rawValue;
+      } else if (window.jsQR) {
+        // ambil area kotak saja (tengah) dan kecilkan: jauh lebih cepat untuk HP tanpa pembaca QR bawaan
+        const w = vid.videoWidth, h = vid.videoHeight, sisi = Math.min(w, h) * 0.72, uk = Math.min(380, Math.round(sisi));
+        kanvasScan.width = kanvasScan.height = uk;
+        const cx = kanvasScan.getContext('2d', { willReadFrequently: true });
+        cx.drawImage(vid, (w - sisi) / 2, (h - sisi) / 2, sisi, sisi, 0, 0, uk, uk);
+        const r = jsQR(cx.getImageData(0, 0, uk, uk).data, uk, uk, { inversionAttempts: 'dontInvert' });
+        if (r) teks = r.data;
+      }
+      if (teks && SC) terimaScan(teks);
+    } catch (e) { /* frame berikutnya */ }
+    jadwalScan();
   }
   function terimaScan(teks) {
     const now = Date.now();
-    if (teks === SC.terakhir && now - SC.waktu < 2500) return;   // QR yang sama masih di depan kamera
+    if (teks === SC.terakhir && now - SC.waktu < 2000) return;   // QR yang sama masih di depan kamera
     SC.terakhir = teks; SC.waktu = now;
     const q = bacaQR(teks);
     const r = q ? SC.onKode(q) : { jenis: 'salah', teks: 'Bukan QR unit HTGO.' };
     if (!r) return;
     umpanScan(r.jenis); statusScan(r.jenis, r.teks); gambarPanelScan();
-    if (r.tutup) setTimeout(() => { const f = r.tutup; tutupScan(); f(); }, 350);
+    if (r.tutup) { SC.jalan = false; setTimeout(() => { const f = r.tutup; tutupScan(); f(); }, 220); }
   }
   let AUDIO = null;
   function umpanScan(jenis) {
@@ -1918,63 +1925,171 @@
     if (!ASET) { try { ASET = ambilLokal('aset') || await api('aset'); } catch (e) { /* tampil saat scan */ } try { ASET = await api('aset'); simpanLokal('aset', ASET); } catch (e) { /* pakai lokal */ } }
   }
 
-  // 2) Unit keluar untuk order: scan beruntun, lalu tinjau & simpan
+  // 2) Unit keluar: setiap scan langsung tercatat & tersimpan otomatis (tanpa konfirmasi)
+  let SIMPAN_KLR = null;
   function scanKeluar() {
     if (!NOMOR) return;
+    const no = DET.no;
     PILIH = {}; NOMOR.forEach(x => { PILIH[x.kode] = x.terpasang.slice(); });
+    SIMPAN_KLR = { no: no, t: 0, jalan: null, ulang: false, status: 'aman', tersimpan: JSON.stringify(PILIH) };
     const cari = kode => NOMOR.find(x => String(x.kode).toUpperCase() === kode);
-    mulaiScan({ judul: 'Unit keluar · ' + DET.no, sub: 'Scan satu per satu unit yang dibawa penyewa',
+    mulaiScan({ judul: 'Unit keluar · ' + no, sub: 'Scan unit satu per satu, langsung tercatat',
       onKode: q => {
         const x = cari(q.kode), nama = q.kode + ' ' + q.n;
         if (!x) return { jenis: 'salah', teks: '<b>' + esc(q.kode) + '</b> tidak ada di order ini.' };
         const a = PILIH[x.kode];
-        if (a.indexOf(q.n) >= 0) return { jenis: 'info', teks: '<b>' + esc(nama) + '</b> sudah discan.' };
+        if (a.indexOf(q.n) >= 0) return { jenis: 'info', teks: '<b>' + esc(nama) + '</b> sudah tercatat.' };
         const l = x.lain.find(y => y.n === q.n);
-        if (l) return { jenis: 'salah', teks: '<b>' + esc(nama) + '</b> ' + (/^[A-Z]+-/.test(l.ket) || /\d/.test(l.ket) ? 'sedang dipakai order ' + esc(l.ket) : 'kondisinya ' + esc(l.ket).toLowerCase()) + '.' };
+        if (l) return { jenis: 'salah', teks: '<b>' + esc(nama) + '</b> ' + (KONDISI.indexOf(l.ket) >= 0 ? 'kondisinya ' + esc(l.ket).toLowerCase() : 'masih tercatat di order ' + esc(l.ket)) + '.' };
         if (x.tersedia.indexOf(q.n) < 0 && x.terpasang.indexOf(q.n) < 0) return { jenis: 'salah', teks: '<b>' + esc(nama) + '</b> tidak terdaftar.' };
-        if (a.length >= x.butuh) return { jenis: 'salah', teks: esc(x.kode) + ' sudah cukup (' + a.length + '/' + x.butuh + '). ' + esc(nama) + ' tidak ditambahkan.' };
-        a.push(q.n);
-        return { jenis: 'ok', teks: '<b>' + esc(nama) + '</b> dicatat.' };
+        if (a.length >= x.butuh) return { jenis: 'salah', teks: esc(x.kode) + ' sudah cukup (' + a.length + '/' + x.butuh + ').' };
+        a.push(q.n); simpanKeluarNanti();
+        return { jenis: 'ok', teks: '<b>' + esc(nama) + '</b> tercatat.' };
       },
       panel: () => {
         const tot = NOMOR.reduce((s, x) => s + x.butuh, 0), ada = NOMOR.reduce((s, x) => s + PILIH[x.kode].length, 0);
+        const st = SIMPAN_KLR ? SIMPAN_KLR.status : 'aman';
         return '<div class="hit">' + NOMOR.map(x => '<span class="' + (PILIH[x.kode].length === x.butuh ? 'pas' : '') + '">' + esc(x.kode) + ' ' + PILIH[x.kode].length + '/' + x.butuh + '</span>').join('') + '</div>' +
-          '<p class="sisa-n">' + ada + ' dari ' + tot + ' unit discan.</p>';
+          '<p class="sisa-n">' + ada + ' dari ' + tot + ' unit · ' + (st === 'simpan' ? 'menyimpan…' : st === 'gagal' ? '<span style="color:var(--merah)">gagal tersimpan, dicoba lagi</span>' : 'tersimpan otomatis') + '</p>';
       },
-      labelSelesai: 'Selesai, tinjau & simpan', selesai: () => gambarPilihNomor() });
+      labelSelesai: 'Selesai', selesai: () => simpanKeluarSekarang(true) });
+  }
+  const KONDISI = ['Baik', 'Perlu cek', 'Rusak', 'Hilang'];
+  function simpanKeluarNanti() { clearTimeout(SIMPAN_KLR.t); SIMPAN_KLR.status = 'simpan'; SIMPAN_KLR.t = setTimeout(() => simpanKeluarSekarang(), 700); }
+  async function simpanKeluarSekarang(akhir) {
+    const S = SIMPAN_KLR; if (!S) return;
+    clearTimeout(S.t);
+    if (S.jalan) { S.ulang = true; if (akhir) S.akhir = true; return; }
+    const isi = JSON.stringify(PILIH);
+    if (isi === S.tersimpan) { S.status = 'aman'; gambarPanelScan(); if (akhir && !SC) pesan(Object.values(PILIH).reduce((t, a) => t + a.length, 0) + ' nomor unit tercatat untuk ' + S.no + '.'); return; }
+    S.status = 'simpan'; gambarPanelScan();
+    S.jalan = api('pasangNomor', { nomor: JSON.parse(isi) }, S.no);
+    try {
+      const r = await S.jalan; S.status = 'aman'; S.tersimpan = isi;
+      if (DET && DET.no === S.no) { NOMOR = r; if (!SC && $('nomorIsi')) renderNomor(); }
+      ASET = null; try { localStorage.removeItem('htgo_aset'); } catch (e) { /* abaikan */ }
+    } catch (e) {
+      S.status = 'gagal';
+      if (!SC) pesan('Nomor unit gagal tersimpan: ' + e.message + '. Buka "Scan unit keluar" lagi untuk mengulang.', 'err');
+      else S.t = setTimeout(() => simpanKeluarSekarang(), 3000);
+    }
+    S.jalan = null; gambarPanelScan();
+    if (S.ulang) { S.ulang = false; return simpanKeluarSekarang(S.akhir || akhir); }
+    if ((akhir || S.akhir) && S.status === 'aman' && !SC) { const n = Object.values(PILIH).reduce((s, a) => s + a.length, 0); pesan(n + ' nomor unit tercatat untuk ' + S.no + '.'); }
   }
 
-  // 3) Unit kembali: centang unit yang sudah kembali, sisanya jadi catatan
-  function scanKembali() {
-    if (!NOMOR) return;
-    const harus = [], sudah = {};
-    NOMOR.forEach(x => x.terpasang.forEach(n => harus.push({ kode: x.kode, n: n })));
-    const belum = () => harus.filter(h => !sudah[h.kode + ' ' + h.n]);
-    mulaiScan({ judul: 'Unit kembali · ' + DET.no, sub: 'Scan setiap unit yang dikembalikan',
+  // 3) Unit kembali: scan dari mana saja; order dikenali dari unitnya. Lengkap → pilih aman / ada masalah.
+  let KMB = null;   // { no: { unit: [{kode, n}], sudah: {} } }
+  const kunciU = (k, n) => String(k).toUpperCase() + ' ' + n;
+  function simpanKmb() { simpanLokal('kembali', KMB); }
+  function belumKmb(no) { const o = KMB[no]; return o ? o.unit.filter(u => !o.sudah[kunciU(u.kode, u.n)]) : []; }
+  function teksUnit(list) {
+    const per = {}; list.forEach(u => { (per[u.kode] = per[u.kode] || []).push(u.n); });
+    return Object.keys(per).map(k => k + ' ' + rentang(per[k])).join(', ');
+  }
+  async function scanKembali(noAwal) {
+    KMB = ambilLokal('kembali') || {};
+    let segar = false;
+    const isiOrder = no => {
+      if (KMB[no] && KMB[no].unit.length) return;
+      const unit = [];
+      if (NOMOR && DET && DET.no === no) NOMOR.forEach(x => x.terpasang.forEach(n => unit.push({ kode: x.kode, n: n })));
+      else if (ASET) ASET.forEach(u => u.nomor.forEach(x => { if (x.order === no) unit.push({ kode: u.kode, n: x.n }); }));
+      KMB[no] = { unit: unit, sudah: (KMB[no] && KMB[no].sudah) || {} };
+    };
+    if (noAwal) isiOrder(noAwal);
+    mulaiScan({ judul: 'Unit kembali', sub: noAwal ? 'Order ' + noAwal : 'Scan unit mana saja, order dikenali otomatis',
       onKode: q => {
-        const h = harus.find(y => String(y.kode).toUpperCase() === q.kode && y.n === q.n), nama = q.kode + ' ' + q.n;
-        if (!h) return { jenis: 'salah', teks: '<b>' + esc(nama) + '</b> bukan unit order ini.' };
-        const k = h.kode + ' ' + h.n;
-        if (sudah[k]) return { jenis: 'info', teks: '<b>' + esc(nama) + '</b> sudah discan.' };
-        sudah[k] = 1;
-        return belum().length ? { jenis: 'ok', teks: '<b>' + esc(nama) + '</b> kembali.' } : { jenis: 'ok', teks: 'Semua unit sudah kembali.' };
+        const nama = q.kode + ' ' + q.n, k = q.kode + ' ' + q.n;
+        let no = Object.keys(KMB).find(o => KMB[o].unit.some(u => kunciU(u.kode, u.n) === k));
+        if (!no) {
+          const u = ASET && ASET.find(a => String(a.kode).toUpperCase() === q.kode), x = u && u.nomor.find(y => y.n === q.n);
+          if (!x) return { jenis: segar ? 'salah' : 'info', teks: segar ? '<b>' + esc(nama) + '</b> tidak terdaftar.' : 'Memuat data unit…' };
+          if (!x.order) return { jenis: segar ? 'salah' : 'info', teks: segar ? '<b>' + esc(nama) + '</b> tidak tercatat sedang disewa.' : 'Memuat data unit…' };
+          no = x.order; isiOrder(no);
+        }
+        if (KMB[no].sudah[k]) return { jenis: 'info', teks: '<b>' + esc(nama) + '</b> sudah tercatat kembali.' };
+        KMB[no].sudah[k] = 1; simpanKmb();
+        const b = belumKmb(no);
+        if (!b.length) return { jenis: 'ok', teks: 'Order ' + esc(no) + ' lengkap.', tutup: () => konfirmKembali(no) };
+        return { jenis: 'ok', teks: '<b>' + esc(nama) + '</b> kembali · ' + esc(no) };
       },
       panel: () => {
-        const b = belum(), per = {};
-        b.forEach(h => { (per[h.kode] = per[h.kode] || []).push(h.n); });
-        return '<div class="hit"><span class="' + (b.length ? '' : 'pas') + '">Kembali ' + (harus.length - b.length) + '/' + harus.length + '</span></div>' +
-          (b.length ? '<p class="sisa-n">Belum: ' + Object.keys(per).map(k => esc(k) + ' <b>' + rentang(per[k]) + '</b>').join(' · ') + '</p>' : '');
+        const aktif = Object.keys(KMB).filter(o => KMB[o].unit.length && (Object.keys(KMB[o].sudah).length || o === noAwal));
+        if (!aktif.length) return '';
+        return aktif.map(o => {
+          const t = KMB[o].unit.length, b = belumKmb(o), nm = (ORDERS.find(x => x.no === o) || {}).nama;
+          return '<div class="hit" style="align-items:center"><span class="' + (b.length ? '' : 'pas') + '">' + esc(o) + ' · ' + (t - b.length) + '/' + t + '</span>' + (nm ? '<small style="color:var(--abu)">' + esc(nm) + '</small>' : '') + '</div>' +
+            (b.length ? '<p class="sisa-n" style="margin-top:4px">Belum: <b>' + esc(teksUnit(b)) + '</b></p>' : '');
+        }).join('');
       },
       labelSelesai: 'Selesai',
       selesai: () => {
-        const b = belum();
-        if (!$('k_baik')) return;
-        if (!b.length) { $('k_baik').checked = true; $('k_box').classList.add('hide'); pesan('Semua ' + harus.length + ' unit sudah kembali.'); return; }
-        const per = {}; b.forEach(h => { (per[h.kode] = per[h.kode] || []).push(h.n); });
-        $('k_baik').checked = false; $('k_box').classList.remove('hide');
-        $('k_cat').value = 'Belum kembali: ' + Object.keys(per).map(k => k + ' ' + rentang(per[k])).join(', ');
-        $('k_cat').scrollIntoView({ block: 'center', behavior: 'smooth' });
+        const aktif = Object.keys(KMB).filter(o => Object.keys(KMB[o].sudah).length || o === noAwal);
+        if (aktif.length === 1) return konfirmKembali(aktif[0]);
+        if (aktif.length > 1) bukaLembarAdm('<h4>Unit kembali</h4><p class="sub">Pilih order untuk dicek.</p>' + aktif.map(o =>
+          '<button class="btn sec" onclick="konfirmKembali(\'' + esc(o) + '\')">' + esc(o) + ' · ' + (KMB[o].unit.length - belumKmb(o).length) + '/' + KMB[o].unit.length + '</button>').join(''));
       } });
+    try { ASET = await api('aset'); simpanLokal('aset', ASET); } catch (e) { if (!ASET) ASET = ambilLokal('aset'); }
+    segar = true;
+    if (noAwal && KMB[noAwal] && !KMB[noAwal].unit.length) { delete KMB[noAwal]; isiOrder(noAwal); gambarPanelScan(); }
+  }
+  let KMB_MSL = {};
+  function konfirmKembali(no, masalah) {
+    KMB = KMB || ambilLokal('kembali') || {};
+    const o = KMB[no]; if (!o) return;
+    const b = belumKmb(no), t = o.unit.length, nm = (ORDERS.find(x => x.no === no) || {}).nama;
+    let h = '<h4>Unit kembali · ' + esc(no) + '</h4><p class="sub">' + (nm ? esc(nm) + ' · ' : '') + (t - b.length) + ' dari ' + t + ' unit discan</p>';
+    if (b.length) h += '<div class="msg warn" style="margin:0 0 10px">Belum kembali: <b>' + esc(teksUnit(b)) + '</b></div>' +
+      '<button class="btn sec" style="margin-top:0" onclick="scanKembali(\'' + esc(no) + '\')">Lanjut scan</button>';
+    else h += '<div class="msg ok" style="margin:0 0 4px">Semua ' + t + ' unit sudah kembali.</div>';
+    if (!masalah) {
+      h += '<label>Setelah dicek, bagaimana kondisinya?</label>' +
+        (b.length ? '' : '<button class="btn pri" onclick="simpanKembali(this,\'' + esc(no) + '\',false)">Aman semua</button>') +
+        '<button class="btn ' + (b.length ? 'pri' : 'sec') + '" onclick="KMB_MSL={};konfirmKembali(\'' + esc(no) + '\',true)">Ada masalah' + (b.length ? ' / ada yang kurang' : '') + '</button>';
+    } else {
+      h += '<label>Ketuk unit yang bermasalah</label><div class="petak">' + o.unit.map(u => {
+        const k = kunciU(u.kode, u.n), kurang = !o.sudah[k];
+        return '<button class="' + (KMB_MSL[k] ? 'dipilih' : kurang ? 'hilang' : '') + '"' + (kurang ? ' disabled title="Belum kembali"' : '') + ' onclick="tglMasalah(\'' + esc(no) + '\',\'' + esc(k) + '\')">' + (o.unit.some(x => x.kode !== u.kode) ? '<small style="font-size:8px;display:block;line-height:1">' + esc(u.kode) + '</small>' : '') + esc(u.n) + '</button>';
+      }).join('') + '</div>' +
+        (b.length ? '<p class="hint">Unit yang belum kembali (dicoret) otomatis dicatat "Perlu cek · belum kembali".</p>' : '') +
+        '<label>Kondisi unit terpilih</label><div class="seg" id="kmKondisi">' + ['Perlu cek', 'Rusak', 'Hilang'].map((k, i) => '<button class="' + (i === 0 ? 'on' : '') + '" onclick="pilihSeg(this)">' + k + '</button>').join('') + '</div>' +
+        '<label>Catatan</label><input id="kmCat" placeholder="mis. antena patah, earpiece putus">' +
+        '<button class="btn pri" onclick="simpanKembali(this,\'' + esc(no) + '\',true)">Simpan pengembalian</button>' +
+        '<button class="btn sec" onclick="konfirmKembali(\'' + esc(no) + '\')">Batal</button>';
+    }
+    bukaLembarAdm(h);
+  }
+  function tglMasalah(no, k) {
+    if (KMB_MSL[k]) delete KMB_MSL[k]; else KMB_MSL[k] = 1;
+    const kon = document.querySelector('#kmKondisi .on'), cat = $('kmCat') ? $('kmCat').value : '';
+    konfirmKembali(no, true);
+    if (kon) pilihSeg([...document.querySelectorAll('#kmKondisi button')].find(x => x.textContent === kon.textContent));
+    $('kmCat').value = cat;
+  }
+  async function simpanKembali(btn, no, masalah) {
+    const o = KMB[no], b = belumKmb(no), pilih = Object.keys(KMB_MSL).filter(k => masalah && KMB_MSL[k]);
+    const kon = masalah ? document.querySelector('#kmKondisi .on').textContent : '', cat = masalah ? v('kmCat').trim() : '';
+    const lembar = $('lembarIsi'), salah = t => { let m = lembar.querySelector('.msg.err'); if (!m) { m = document.createElement('div'); m.className = 'msg err'; lembar.querySelector('.btn.pri').before(m); } m.textContent = t; };
+    if (masalah && !pilih.length && !b.length) { salah('Ketuk minimal satu unit yang bermasalah.'); return; }
+    const bagian = [];
+    if (pilih.length) bagian.push(pilih.join(', ') + ' ' + kon.toLowerCase() + (cat ? ': ' + cat : ''));
+    if (b.length) bagian.push('belum kembali: ' + teksUnit(b));
+    const n = new Date(), hari = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+    const btnTeks = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="putar"></span>Menyimpan…';
+    try {
+      const ubah = pilih.map(k => { const i = k.lastIndexOf(' '); return { kode: o.unit.find(u => kunciU(u.kode, u.n) === k).kode, nomor: k.slice(i + 1), kondisi: kon, catatan: (cat || kon) + ' (' + no + ')' }; })
+        .concat(b.map(u => ({ kode: u.kode, nomor: u.n, kondisi: 'Perlu cek', catatan: 'Belum kembali (' + no + ')' })));
+      const r = await api('prosesKembali', { tanggal: hari, kondisi: bagian.length ? 'Ada masalah' : 'Baik semua', lengkap: !b.length, catatan: bagian.join('; ') }, no);
+      for (const u of ubah) ASET = await api('ubahAset', u);
+      delete KMB[no]; simpanKmb(); KMB_MSL = {};
+      if (ubah.length && ASET) simpanLokal('aset', ASET); else { ASET = null; try { localStorage.removeItem('htgo_aset'); } catch (e) { /* abaikan */ } }
+      tutupLembar();
+      await bukaDetail(no, true);
+      pesan((r && r.pesan) || 'Pengembalian tercatat.');
+      api('daftar').then(x => { ORDERS = x; simpanLokal('init', { form: F, orders: x }); }).catch(() => {});
+    } catch (e) { salah(e.message); }
+    finally { btn.disabled = false; btn.innerHTML = btnTeks; }
   }
 
   // Cetak stiker: PDF ukuran asli (mm), siap dibawa ke percetakan
