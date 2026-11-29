@@ -368,6 +368,44 @@
     #pengaturanIsi { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: start; }
     #pengaturanIsi .lebar { grid-column: 1 / -1; }
   }
+
+  /* ---------- scan QR ---------- */
+  .scan { position: fixed; inset: 0; z-index: 30; background: #000; display: none; flex-direction: column; color: #fff; }
+  .scan.buka { display: flex; }
+  .scan video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .scan .atas { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 12px 14px; padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    background: linear-gradient(rgba(0,0,0,.65), transparent); }
+  .scan .atas b { flex: 1; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+  .scan .atas small { display: block; font-size: 12.5px; font-weight: 500; color: #D1D5DB; }
+  .scan .bt-bulat { width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255,255,255,.16); color: #fff; display: grid; place-items: center; flex: none; }
+  .scan .bt-bulat.on { background: var(--kuning); color: var(--navy2); }
+  .scan .bt-bulat svg { width: 20px; height: 20px; }
+  .scan .bingkai { position: relative; z-index: 1; flex: 1; display: grid; place-items: center; pointer-events: none; }
+  .scan .kotak { width: min(64vw, 260px); aspect-ratio: 1; border-radius: 22px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.45); position: relative; transition: box-shadow .2s; }
+  .scan .kotak::before { content: ''; position: absolute; inset: -2px; border-radius: 24px; border: 3px solid var(--kuning); -webkit-mask: linear-gradient(#000 0 0) top/100% 26% no-repeat, linear-gradient(#000 0 0) bottom/100% 26% no-repeat; mask: linear-gradient(#000 0 0) top/100% 26% no-repeat, linear-gradient(#000 0 0) bottom/100% 26% no-repeat; }
+  .scan .kotak.ok::before { border-color: #4ADE80; -webkit-mask: none; mask: none; }
+  .scan .kotak.salah::before { border-color: #F87171; -webkit-mask: none; mask: none; }
+  .scan .bawah { position: relative; z-index: 2; background: #fff; color: var(--teks); border-radius: 24px 24px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 46vh; overflow-y: auto; }
+  .scan .status { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; min-height: 40px; }
+  .scan .status i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; font-style: normal; font-weight: 800; background: var(--input); color: var(--abu); }
+  .scan .status.ok i { background: var(--hijau2); color: var(--hijau); }
+  .scan .status.salah i { background: var(--merah2); color: var(--merah); }
+  .scan .status.info i { background: var(--kuning2); color: var(--emas); }
+  .scan .hit { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .scan .hit span { font-size: 12.5px; font-weight: 700; padding: 6px 10px; border-radius: 99px; background: var(--input); font-variant-numeric: tabular-nums; }
+  .scan .hit span.pas { background: var(--hijau2); color: var(--hijau); }
+  .scan .sisa-n { font-size: 12.5px; color: var(--abu); margin-top: 8px; }
+  .scan .sisa-n b { font-family: var(--mono); color: var(--teks); }
+  .scan .btn { margin-top: 12px; }
+  .scan .gagal-kam { position: relative; z-index: 2; margin: auto 20px; background: #fff; color: var(--teks); border-radius: 18px; padding: 18px; font-size: 14px; }
+  .stk-u { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--garis2); }
+  .stk-u:first-of-type { border-top: 0; }
+  .stk-u label { margin: 0; flex: 1; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+  .stk-u small { color: var(--abu); font-weight: 500; }
+  .stk-u input[type=text] { width: 92px; padding: 9px 10px; text-align: center; font-family: var(--mono); }
+  .stk-pratinjau { display: flex; gap: 14px; align-items: flex-end; justify-content: center; padding: 14px; background: var(--input); border-radius: 14px; margin-top: 12px; }
+  .stk-pratinjau figure { margin: 0; text-align: center; font-size: 11px; color: var(--abu); }
+  .stk-pratinjau .s-qr, .stk-pratinjau .s-bat { background: #fff; border: 1px dashed #CBD0D8; display: grid; place-items: center; margin: 0 auto 6px; }
 </style>
 </head>
 <body>
@@ -400,7 +438,7 @@
     <div id="tindak"></div>
     <div class="aksi-cepat">
       <button onclick="orderBaru(); setTimeout(() => $('chat').focus(), 300)"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.2 7.9L3 21l1.1-4.6A9 9 0 1 1 21 12z"/></svg></span>Tempel chat</button>
-      <button onclick="buka('vUnit')"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="15" rx="2"/><path d="M14 7V2"/></svg></span>Nomor unit</button>
+      <button onclick="scanCekUnit()"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></span>Scan unit</button>
       <button onclick="buka('vLaporan')"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Laporan</button>
     </div>
     <div class="dua-kol">
@@ -515,6 +553,10 @@
   <div id="vUnit" class="hide">
     <div class="judul-hal">Nomor unit</div>
     <p class="sub-hal">Kondisi setiap unit dan siapa yang sedang memakai. Ketuk nomor untuk mengubah.</p>
+    <div class="grid" style="margin-bottom:12px">
+      <button class="btn pri" style="margin:0" onclick="scanCekUnit()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>Scan unit</button>
+      <button class="btn sec" style="margin:0" onclick="bukaStiker()">Cetak stiker QR</button>
+    </div>
     <div class="legenda"><span><i></i>Tersedia</span><span><i style="background:var(--navy);border-color:var(--navy)"></i>Dipakai</span><span><i style="background:var(--amber2);border-color:#FCD34D"></i>Perlu cek</span><span><i style="background:var(--merah2);border-color:#FCA5A5"></i>Rusak</span><span><i style="background:#F3F4F6;border-style:dashed"></i>Hilang</span></div>
     <div id="asetIsi"><div class="sk" style="height:150px"></div><div class="sk" style="height:150px"></div></div>
   </div>
@@ -563,6 +605,16 @@
 
 <div class="simpan-bar" id="simpanBar"><span id="simpanTeks">Ada perubahan</span><button class="batal" onclick="batalPengaturan()">Batal</button><button class="btn" onclick="simpanPengaturan(this)">Simpan</button></div>
 
+<div class="scan" id="scan" role="dialog" aria-modal="true" aria-label="Scan QR unit">
+  <video id="scanVideo" playsinline muted></video>
+  <div class="atas">
+    <button class="bt-bulat" onclick="tutupScan()" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <b><span id="scanJudul">Scan unit</span><small id="scanSub">Arahkan ke QR di ruang baterai</small></b>
+    <button class="bt-bulat hide" id="scanSenter" onclick="senter()" aria-label="Senter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8v5l-2 3v12h-4V10L8 7z"/><path d="M12 13v2"/></svg></button>
+  </div>
+  <div class="bingkai"><div class="kotak" id="scanKotak"></div></div>
+  <div class="bawah" id="scanBawah"></div>
+</div>
 <div class="lembar" id="lembar" role="dialog" aria-modal="true">
   <div class="gelap" onclick="tutupLembar()"></div>
   <div class="panel" id="lembarIsi"></div>
@@ -586,7 +638,7 @@
   const v = id => $(id).value;
   const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const APP_VERSI = '2026-11-30c';
+  const APP_VERSI = '2026-11-30d';
   let KEY = '';
   try { KEY = localStorage.getItem('htgo_key') || ''; } catch (e) { /* mode privat */ }
   let F = null, ED = [], ORDERS = [], DET = null, SP = null, EDK = [], EDIT = null, FILTER = 'aktif', TERAKHIR = 0, CARI = { q: '', hasil: [] };
@@ -1701,7 +1753,9 @@
     $('nomorIsi').innerHTML = (ada.length ? '<div class="nomor-ring">' + ada.map(x => '<span><b>' + esc(x.kode) + '</b>' + rentang(x.terpasang) + '</span>').join('') + '</div>'
       : '<p class="hint" style="margin:0">Belum dicatat. Catat nomor unit yang dibawa penyewa supaya mudah dicek saat kembali.</p>') +
       (ada.length && kurang.length ? '<p class="hint">' + kurang.map(x => esc(x.kode) + ' kurang ' + (x.butuh - x.terpasang.length)).join(', ') + '.</p>' : '') +
-      '<button class="btn sec" onclick="bukaPilihNomor()">' + (ada.length ? 'Ubah nomor unit' : 'Pilih nomor unit') + '</button>';
+      '<div class="grid"><button class="btn pri" onclick="scanKeluar()">Scan unit keluar</button>' +
+      '<button class="btn sec" onclick="bukaPilihNomor()">' + (ada.length ? 'Ubah manual' : 'Pilih manual') + '</button></div>' +
+      (ada.length && $('k_baik') ? '<button class="btn sec" onclick="scanKembali()">Scan unit kembali</button>' : '');
   }
   function bukaPilihNomor() {
     PILIH = {}; NOMOR.forEach(x => { PILIH[x.kode] = x.terpasang.slice(); });
@@ -1736,6 +1790,299 @@
       ASET = null; try { localStorage.removeItem('htgo_aset'); } catch (e) { /* abaikan */ }
       pesan('Nomor unit tersimpan.');
     });
+  }
+
+  /* ---------- QR unit: scan & cetak stiker ---------- */
+  // Isi QR dibuat sependek mungkin (mis. "HTGO:WLN-05") supaya kotaknya besar dan mudah discan walau stikernya kecil.
+  const kodeQR = (kode, n) => 'HTGO:' + String(kode).toUpperCase() + '-' + n;
+  function bacaQR(t) {
+    const m = String(t || '').trim().toUpperCase().match(/^HTGO:(.+)-(\d{1,3})$/);
+    return m ? { kode: m[1], n: m[2].padStart(2, '0') } : null;
+  }
+  const muatSkrip = (() => { const ada = {}; return src => ada[src] || (ada[src] = new Promise((ok, gagal) => {
+    const s = document.createElement('script'); s.src = src + '?v=' + APP_VERSI; s.onload = ok;
+    s.onerror = () => { delete ada[src]; gagal(new Error('Gagal memuat ' + src + '. Cek internet lalu coba lagi.')); };
+    document.head.appendChild(s);
+  })); })();
+
+  let SC = null;   // sesi scan aktif
+  async function mulaiScan(cfg) {
+    tutupLembar();
+    SC = Object.assign({ terakhir: '', waktu: 0, jalan: true }, cfg);
+    $('scanJudul').textContent = cfg.judul; $('scanSub').textContent = cfg.sub || 'Arahkan ke QR di ruang baterai';
+    $('scanSenter').classList.add('hide'); $('scanSenter').classList.remove('on');
+    $('scanKotak').className = 'kotak';
+    $('scan').classList.add('buka'); document.body.style.overflow = 'hidden';
+    statusScan('', 'Menyalakan kamera…'); gambarPanelScan();
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Kamera tidak didukung di browser ini.');
+      const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+      if (!SC || !SC.jalan) { s.getTracks().forEach(t => t.stop()); return; }
+      SC.stream = s; const vid = $('scanVideo'); vid.srcObject = s; await vid.play();
+      const tr = s.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {};
+      if (cap.torch) $('scanSenter').classList.remove('hide');
+      if ('BarcodeDetector' in window) {
+        try { if ((await BarcodeDetector.getSupportedFormats()).indexOf('qr_code') >= 0) SC.det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { /* pakai jsQR */ }
+      }
+      if (!SC.det) await muatSkrip('scan-lib.js');
+      statusScan('', cfg.awal || 'Siap. Dekatkan QR ke kotak kuning.');
+      loopScan();
+    } catch (e) {
+      const izin = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+      $('scanBawah').innerHTML = '<div class="status salah"><i>!</i><span>' + (izin ? 'Izin kamera ditolak. Buka pengaturan situs di browser, izinkan Kamera, lalu coba lagi.' : esc(e.message || 'Kamera tidak bisa dibuka.')) + '</span></div>' +
+        '<button class="btn sec" onclick="tutupScan()">Tutup</button>';
+    }
+  }
+  const kanvasScan = document.createElement('canvas');
+  async function loopScan() {
+    if (!SC || !SC.jalan) return;
+    const vid = $('scanVideo');
+    if (vid.readyState >= 2 && !SC.sibuk) {
+      SC.sibuk = true;
+      try {
+        let teks = '';
+        if (SC.det) {
+          const r = await SC.det.detect(vid); if (r && r.length) teks = r[0].rawValue;
+        } else if (window.jsQR) {
+          // potong bagian tengah (area kotak) lalu kecilkan: lebih cepat & lebih fokus
+          const w = vid.videoWidth, h = vid.videoHeight, sisi = Math.min(w, h) * 0.8, uk = Math.min(560, Math.round(sisi));
+          kanvasScan.width = kanvasScan.height = uk;
+          const cx = kanvasScan.getContext('2d', { willReadFrequently: true });
+          cx.drawImage(vid, (w - sisi) / 2, (h - sisi) / 2, sisi, sisi, 0, 0, uk, uk);
+          const r = jsQR(cx.getImageData(0, 0, uk, uk).data, uk, uk, { inversionAttempts: 'attemptBoth' });
+          if (r) teks = r.data;
+        }
+        if (teks) terimaScan(teks);
+      } catch (e) { /* frame berikutnya */ }
+      SC && (SC.sibuk = false);
+    }
+    setTimeout(() => requestAnimationFrame(loopScan), SC && SC.det ? 90 : 140);
+  }
+  function terimaScan(teks) {
+    const now = Date.now();
+    if (teks === SC.terakhir && now - SC.waktu < 2500) return;   // QR yang sama masih di depan kamera
+    SC.terakhir = teks; SC.waktu = now;
+    const q = bacaQR(teks);
+    const r = q ? SC.onKode(q) : { jenis: 'salah', teks: 'Bukan QR unit HTGO.' };
+    if (!r) return;
+    umpanScan(r.jenis); statusScan(r.jenis, r.teks); gambarPanelScan();
+    if (r.tutup) setTimeout(() => { const f = r.tutup; tutupScan(); f(); }, 350);
+  }
+  let AUDIO = null;
+  function umpanScan(jenis) {
+    const k = $('scanKotak'); k.className = 'kotak ' + (jenis === 'ok' ? 'ok' : jenis === 'salah' ? 'salah' : '');
+    clearTimeout(umpanScan.t); umpanScan.t = setTimeout(() => { k.className = 'kotak'; }, 700);
+    try { navigator.vibrate && navigator.vibrate(jenis === 'salah' ? [90, 60, 90] : 50); } catch (e) { /* abaikan */ }
+    try {
+      AUDIO = AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+      const o = AUDIO.createOscillator(), g = AUDIO.createGain(), t = AUDIO.currentTime;
+      o.frequency.value = jenis === 'salah' ? 220 : jenis === 'ok' ? 1046 : 660; o.type = 'sine';
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + (jenis === 'salah' ? .35 : .14));
+      o.connect(g).connect(AUDIO.destination); o.start(t); o.stop(t + .4);
+    } catch (e) { /* tanpa suara */ }
+  }
+  function statusScan(jenis, teks) {
+    if (!SC) return;
+    SC.status = '<div class="status ' + (jenis || '') + '"><i>' + (jenis === 'ok' ? '✓' : jenis === 'salah' ? '!' : jenis === 'info' ? 'i' : '•') + '</i><span>' + teks + '</span></div>';
+  }
+  function gambarPanelScan() {
+    if (!SC) return;
+    $('scanBawah').innerHTML = (SC.status || '') + (SC.panel ? SC.panel() : '') +
+      (SC.selesai ? '<button class="btn pri" onclick="selesaiScan()">' + esc(SC.labelSelesai || 'Selesai') + '</button>' : '');
+  }
+  function selesaiScan() { const f = SC && SC.selesai; tutupScan(); if (f) f(); }
+  async function senter() {
+    try {
+      const tr = SC.stream.getVideoTracks()[0], on = !$('scanSenter').classList.contains('on');
+      await tr.applyConstraints({ advanced: [{ torch: on }] }); $('scanSenter').classList.toggle('on', on);
+    } catch (e) { /* tidak didukung */ }
+  }
+  function tutupScan() {
+    if (SC) { SC.jalan = false; if (SC.stream) SC.stream.getTracks().forEach(t => t.stop()); }
+    SC = null; $('scanVideo').srcObject = null; $('scan').classList.remove('buka'); document.body.style.overflow = '';
+  }
+  window.addEventListener('popstate', () => { if (SC) tutupScan(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && SC) tutupScan(); });
+
+  // 1) Cek satu unit: scan → langsung buka detail nomor unit
+  async function scanCekUnit() {
+    mulaiScan({ judul: 'Cek unit', sub: 'Scan QR untuk melihat kondisi & pemakaian',
+      onKode: q => {
+        if (!ASET) return { jenis: 'info', teks: 'Data unit masih dimuat, coba lagi sebentar.' };
+        const ui = ASET.findIndex(u => String(u.kode).toUpperCase() === q.kode);
+        const xi = ui < 0 ? -1 : ASET[ui].nomor.findIndex(x => x.n === q.n);
+        if (xi < 0) return { jenis: 'salah', teks: '<b>' + esc(q.kode + ' ' + q.n) + '</b> tidak terdaftar di Nomor unit.' };
+        const x = ASET[ui].nomor[xi];
+        return { jenis: 'ok', teks: '<b>' + esc(ASET[ui].nama + ' · ' + x.n) + '</b>', tutup: () => bukaAset(ui, xi) };
+      } });
+    if (!ASET) { try { ASET = ambilLokal('aset') || await api('aset'); } catch (e) { /* tampil saat scan */ } try { ASET = await api('aset'); simpanLokal('aset', ASET); } catch (e) { /* pakai lokal */ } }
+  }
+
+  // 2) Unit keluar untuk order: scan beruntun, lalu tinjau & simpan
+  function scanKeluar() {
+    if (!NOMOR) return;
+    PILIH = {}; NOMOR.forEach(x => { PILIH[x.kode] = x.terpasang.slice(); });
+    const cari = kode => NOMOR.find(x => String(x.kode).toUpperCase() === kode);
+    mulaiScan({ judul: 'Unit keluar · ' + DET.no, sub: 'Scan satu per satu unit yang dibawa penyewa',
+      onKode: q => {
+        const x = cari(q.kode), nama = q.kode + ' ' + q.n;
+        if (!x) return { jenis: 'salah', teks: '<b>' + esc(q.kode) + '</b> tidak ada di order ini.' };
+        const a = PILIH[x.kode];
+        if (a.indexOf(q.n) >= 0) return { jenis: 'info', teks: '<b>' + esc(nama) + '</b> sudah discan.' };
+        const l = x.lain.find(y => y.n === q.n);
+        if (l) return { jenis: 'salah', teks: '<b>' + esc(nama) + '</b> ' + (/^[A-Z]+-/.test(l.ket) || /\d/.test(l.ket) ? 'sedang dipakai order ' + esc(l.ket) : 'kondisinya ' + esc(l.ket).toLowerCase()) + '.' };
+        if (x.tersedia.indexOf(q.n) < 0 && x.terpasang.indexOf(q.n) < 0) return { jenis: 'salah', teks: '<b>' + esc(nama) + '</b> tidak terdaftar.' };
+        if (a.length >= x.butuh) return { jenis: 'salah', teks: esc(x.kode) + ' sudah cukup (' + a.length + '/' + x.butuh + '). ' + esc(nama) + ' tidak ditambahkan.' };
+        a.push(q.n);
+        return { jenis: 'ok', teks: '<b>' + esc(nama) + '</b> dicatat.' };
+      },
+      panel: () => {
+        const tot = NOMOR.reduce((s, x) => s + x.butuh, 0), ada = NOMOR.reduce((s, x) => s + PILIH[x.kode].length, 0);
+        return '<div class="hit">' + NOMOR.map(x => '<span class="' + (PILIH[x.kode].length === x.butuh ? 'pas' : '') + '">' + esc(x.kode) + ' ' + PILIH[x.kode].length + '/' + x.butuh + '</span>').join('') + '</div>' +
+          '<p class="sisa-n">' + ada + ' dari ' + tot + ' unit discan.</p>';
+      },
+      labelSelesai: 'Selesai, tinjau & simpan', selesai: () => gambarPilihNomor() });
+  }
+
+  // 3) Unit kembali: centang unit yang sudah kembali, sisanya jadi catatan
+  function scanKembali() {
+    if (!NOMOR) return;
+    const harus = [], sudah = {};
+    NOMOR.forEach(x => x.terpasang.forEach(n => harus.push({ kode: x.kode, n: n })));
+    const belum = () => harus.filter(h => !sudah[h.kode + ' ' + h.n]);
+    mulaiScan({ judul: 'Unit kembali · ' + DET.no, sub: 'Scan setiap unit yang dikembalikan',
+      onKode: q => {
+        const h = harus.find(y => String(y.kode).toUpperCase() === q.kode && y.n === q.n), nama = q.kode + ' ' + q.n;
+        if (!h) return { jenis: 'salah', teks: '<b>' + esc(nama) + '</b> bukan unit order ini.' };
+        const k = h.kode + ' ' + h.n;
+        if (sudah[k]) return { jenis: 'info', teks: '<b>' + esc(nama) + '</b> sudah discan.' };
+        sudah[k] = 1;
+        return belum().length ? { jenis: 'ok', teks: '<b>' + esc(nama) + '</b> kembali.' } : { jenis: 'ok', teks: 'Semua unit sudah kembali.' };
+      },
+      panel: () => {
+        const b = belum(), per = {};
+        b.forEach(h => { (per[h.kode] = per[h.kode] || []).push(h.n); });
+        return '<div class="hit"><span class="' + (b.length ? '' : 'pas') + '">Kembali ' + (harus.length - b.length) + '/' + harus.length + '</span></div>' +
+          (b.length ? '<p class="sisa-n">Belum: ' + Object.keys(per).map(k => esc(k) + ' <b>' + rentang(per[k]) + '</b>').join(' · ') + '</p>' : '');
+      },
+      labelSelesai: 'Selesai',
+      selesai: () => {
+        const b = belum();
+        if (!$('k_baik')) return;
+        if (!b.length) { $('k_baik').checked = true; $('k_box').classList.add('hide'); pesan('Semua ' + harus.length + ' unit sudah kembali.'); return; }
+        const per = {}; b.forEach(h => { (per[h.kode] = per[h.kode] || []).push(h.n); });
+        $('k_baik').checked = false; $('k_box').classList.remove('hide');
+        $('k_cat').value = 'Belum kembali: ' + Object.keys(per).map(k => k + ' ' + rentang(per[k])).join(', ');
+        $('k_cat').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } });
+  }
+
+  // Cetak stiker: PDF ukuran asli (mm), siap dibawa ke percetakan
+  const STK = { mm: 15, qr: true, bat: true };
+  async function bukaStiker() {
+    if (!ASET) { try { ASET = ambilLokal('aset') || await api('aset'); } catch (e) { pesan(e.message, 'err'); return; } }
+    gambarStiker();
+  }
+  function gambarStiker() {
+    const pxQ = STK.mm * 3.2;
+    bukaLembarAdm('<h4>Cetak stiker QR</h4><p class="sub">PDF ukuran asli. Bawa ke percetakan: vinyl doff + laminasi, cetak skala 100%.</p>' +
+      '<label style="margin-top:0">Ukuran QR</label><div class="seg" id="stkMm">' + [12, 15, 20].map(m => '<button class="' + (STK.mm === m ? 'on' : '') + '" onclick="STK.mm=' + m + ';gambarStiker()">' + m + ' mm</button>').join('') + '</div>' +
+      '<p class="hint">Ukur ruang kosong di tempat baterai. Pilih yang paling besar tapi masih muat; 15 mm masih mudah discan.</p>' +
+      '<div class="stk-pratinjau"><figure><div class="s-qr" style="width:' + pxQ + 'px;height:' + (pxQ + 11) + 'px"><svg viewBox="0 0 10 10" width="' + (pxQ * .8) + '" height="' + (pxQ * .8) + '"><path d="M0 0h3v3H0zM7 0h3v3H7zM0 7h3v3H0zM4 4h2v2H4zM7 7h1v1H7zM9 9h1v1H9zM4 0h1v2H4zM0 4h2v1H0z" fill="#111827"/></svg></div>QR ' + STK.mm + ' mm</figure>' +
+      '<figure><div class="s-bat" style="width:64px;height:32px;font-weight:800;font-size:15px;color:#111827;line-height:1"><span><small style="display:block;font-size:7px;color:#6B7280;font-weight:700">HTGO · WLN</small>05</span></div>Label baterai 20×10 mm</figure></div>' +
+      '<label>Yang dicetak</label>' +
+      '<label style="margin-top:4px"><input type="checkbox" id="stkQr"' + (STK.qr ? ' checked' : '') + ' onchange="STK.qr=this.checked"> QR (ruang baterai / badan unit)</label>' +
+      '<label style="margin-top:4px"><input type="checkbox" id="stkBat"' + (STK.bat ? ' checked' : '') + ' onchange="STK.bat=this.checked"> Label nomor baterai</label>' +
+      '<label>Unit & nomor</label><div class="card" style="margin:0;padding:4px 14px">' + ASET.map((u, i) =>
+        '<div class="stk-u"><label><input type="checkbox" data-stk="' + i + '"' + (u.kategori === 'HT' ? ' checked' : '') + '> <span>' + esc(u.nama) + '<br><small>' + u.nomor.length + ' unit</small></span></label>' +
+        '<input type="text" data-stkn="' + i + '" placeholder="semua" inputmode="numeric" aria-label="Nomor ' + esc(u.nama) + '"></div>').join('') + '</div>' +
+      '<p class="hint">Kosongkan nomor untuk semua unit, atau isi mis. <b>1-10</b> atau <b>3,7,12</b> untuk cetak ulang stiker yang rusak.</p>' +
+      '<button class="btn pri" onclick="buatPdfStiker(this)">Buat PDF</button>');
+  }
+  function pilihNomorStk(teks, semua) {
+    teks = String(teks || '').trim(); if (!teks) return semua;
+    const set = {};
+    teks.split(/[,\s]+/).forEach(b => {
+      const m = b.match(/^(\d+)(?:-(\d+))?$/); if (!m) return;
+      const a = +m[1], z = m[2] ? +m[2] : a;
+      for (let i = Math.min(a, z); i <= Math.max(a, z); i++) set[String(i).padStart(2, '0')] = 1;
+    });
+    return semua.filter(n => set[n]);
+  }
+  async function buatPdfStiker(btn) {
+    const daftar = [];
+    document.querySelectorAll('[data-stk]').forEach(c => {
+      if (!c.checked) return;
+      const u = ASET[+c.dataset.stk], ns = pilihNomorStk(document.querySelector('[data-stkn="' + c.dataset.stk + '"]').value, u.nomor.map(x => x.n));
+      ns.forEach(n => daftar.push({ kode: String(u.kode).toUpperCase(), n: n }));
+    });
+    if (!daftar.length) { alertLembar('Pilih minimal satu unit.'); return; }
+    if (!STK.qr && !STK.bat) { alertLembar('Centang QR atau label baterai.'); return; }
+    await jalan(btn, async () => {
+      await muatSkrip('stiker-lib.js');
+      const pdf = pdfStiker(daftar, STK);
+      const nama = 'Stiker-HTGO-' + STK.mm + 'mm-' + daftar.length + 'unit.pdf';
+      pdf.save(nama);
+      tutupLembar(); pesan('PDF ' + nama + ' dibuat. Cetak skala 100% (jangan "Fit to page"), lalu cek garis 50 mm di atas kertas.');
+    });
+  }
+  function alertLembar(t) {
+    const el = $('lembarIsi').querySelector('.btn.pri'); if (!el) return;
+    let m = $('lembarIsi').querySelector('.msg'); if (!m) { m = document.createElement('div'); el.before(m); }
+    m.className = 'msg err'; m.textContent = t;
+  }
+  function pdfStiker(daftar, o) {
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const W = 210, H = 297, M = 10, GAP = 3;
+    let y = 0;
+    function kepala(judul) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(17, 24, 39);
+      doc.text('HTGO Padang · ' + judul, M, M + 3);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(107, 114, 128);
+      doc.text('Vinyl doff + laminasi doff. Cetak skala 100% (jangan "Fit to page"). Garis di kanan harus tepat 50 mm.', M, M + 7.5);
+      // penggaris kalibrasi 50 mm
+      const x0 = W - M - 50; doc.setDrawColor(17, 24, 39); doc.setLineWidth(0.3); doc.line(x0, M + 2, x0 + 50, M + 2);
+      for (let i = 0; i <= 50; i += 10) doc.line(x0 + i, M + (i % 50 ? 0.8 : 0), x0 + i, M + 3.2);
+      doc.setFontSize(6.5); doc.setTextColor(17, 24, 39); doc.text('50 mm', x0 + 25, M + 6.5, { align: 'center' });
+      y = M + 13;
+    }
+    function petak(w, h, gambar, list, judul) {
+      kepala(judul);
+      const kol = Math.floor((W - 2 * M + GAP) / (w + GAP));
+      list.forEach((it, i) => {
+        const c = i % kol;
+        if (c === 0 && i > 0) y += h + GAP;
+        if (y + h > H - M) { doc.addPage(); kepala(judul + ' (lanjutan)'); }
+        const x = M + c * (w + GAP);
+        doc.setDrawColor(205, 210, 216); doc.setLineWidth(0.1); doc.setLineDashPattern([0.6, 0.6], 0); doc.rect(x, y, w, h); doc.setLineDashPattern([], 0);
+        gambar(it, x, y);
+      });
+    }
+    let awal = true;
+    if (o.qr) {
+      const S = o.mm, tinggiTeks = Math.max(2.6, S * 0.2), w = S, h = S + tinggiTeks;
+      const fz = Math.max(5.5, Math.min(9, S * 0.5));
+      petak(w, h, (it, x, yy) => {
+        const q = qrcode(1, 'M'); q.addData(kodeQR(it.kode, it.n), 'Alphanumeric'); q.make();
+        const n = q.getModuleCount(), tepi = 2, m = S / (n + 2 * tepi);
+        doc.setFillColor(0, 0, 0);
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) doc.rect(x + (c + tepi) * m, yy + (r + tepi) * m, m + 0.01, m + 0.01, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(fz); doc.setTextColor(0, 0, 0);
+        doc.text(it.kode + '-' + it.n, x + w / 2, yy + S + tinggiTeks * 0.62, { align: 'center' });
+      }, daftar, 'Stiker QR ' + S + ' mm · ' + daftar.length + ' unit');
+      awal = false;
+    }
+    if (o.bat) {
+      if (!awal) doc.addPage();
+      const w = 20, h = 10;
+      petak(w, h, (it, x, yy) => {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(5); doc.setTextColor(107, 114, 128);
+        doc.text('HTGO · ' + it.kode, x + w / 2, yy + 3, { align: 'center' });
+        doc.setFontSize(15); doc.setTextColor(0, 0, 0);
+        doc.text(it.n, x + w / 2, yy + 8.6, { align: 'center' });
+      }, daftar, 'Label nomor baterai 20×10 mm · ' + daftar.length + ' unit');
+    }
+    return doc;
   }
 
   /* ---------- pengaturan ---------- */
