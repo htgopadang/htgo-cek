@@ -125,6 +125,10 @@
   .ben .t { font-size: 12px; color: var(--abu); margin: 4px 0 6px; } .ben .lewat { color: var(--merah); font-weight: 700; }
   .kembali { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--abu2); font-size: 14px; font-weight: 600; padding: 4px 0 10px; cursor: pointer; }
   .agenda .ben { border-left: 3px solid var(--kuning); }
+  a.agi { display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; font-size: 13.5px; line-height: 1.5; }
+  a.agi .agi-isi { flex: 1; min-width: 0; }
+  a.agi svg { width: 18px; height: 18px; color: var(--abu); flex: none; }
+  a.agi:active { background: #FCFCFA; }
   .agenda .kat { font-size: 12.5px; font-weight: 700; margin: 12px 0 6px; color: var(--navy); }
 
   /* navigasi bawah */
@@ -294,7 +298,7 @@
   const v = id => $(id).value;
   const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const APP_VERSI = '2026-11-29c';
+  const APP_VERSI = '2026-11-29d';
   let KEY = '';
   try { KEY = localStorage.getItem('htgo_key') || ''; } catch (e) { /* mode privat */ }
   let F = null, ED = [], ORDERS = [], DET = null, SP = null, EDK = [], EDIT = null, FILTER = 'aktif', TERAKHIR = 0, CARI = { q: '', hasil: [] };
@@ -352,6 +356,7 @@
     try {
       const r = await api('init');
       F = r.form; ORDERS = r.orders; simpanLokal('init', r); TERAKHIR = Date.now();
+      setTimeout(() => siapkanDetail(true), 1500);
       if (!c || !c.form) siapkanUI();
       else {
         // daftar unit / harga berubah (mis. unit baru): siapkan ulang form yang masih kosong
@@ -374,6 +379,7 @@
     if (!KEY || !F) return;
     try {
       ORDERS = await api('daftar'); TERAKHIR = Date.now();
+      siapkanDetail(manual);
       simpanLokal('init', { form: F, orders: ORDERS });
       if (!$('vDaftar').classList.contains('hide')) renderDaftar();
       muatAgenda();
@@ -856,11 +862,37 @@
     PESAN = r.pesan ? { tanpa: r.pesan.tanpa, dengan: r.pesan.dengan } : { tanpa: '', dengan: '' }; WA = r.pesan ? r.pesan.wa : '';
   }
   function simpanDetail(no, r) {
-    const c = ambilLokal('detail') || {};
-    c[no] = r; const k = Object.keys(c); if (k.length > 25) delete c[k[0]];
-    simpanLokal('detail', c);
+    const c = ambilLokal('detail') || {}, w = ambilLokal('detailWaktu') || {};
+    delete c[no]; c[no] = r; w[no] = Date.now();
+    const k = Object.keys(c); while (k.length > 40) { const x = k.shift(); delete c[x]; delete w[x]; }
+    simpanLokal('detail', c); simpanLokal('detailWaktu', w);
   }
+  function terapkanInfo(no, x) {   // detail baru dari server (mis. hasil aksi) langsung ditampilkan
+    simpanDetail(no, x);
+    if (DET && DET.no === no && !$('vDetail').classList.contains('hide')) { pakaiInfo(no, x); EDK = []; renderDetail(); }
+  }
+
+  /** Menyiapkan detail order aktif di belakang layar, supaya saat dipencet langsung tampil. */
+  let PREFETCH_TERAKHIR = 0;
+  function siapkanDetail(paksa) {
+    if (!KEY || (!paksa && Date.now() - PREFETCH_TERAKHIR < 300000)) return;
+    PREFETCH_TERAKHIR = Date.now();
+    const w = ambilLokal('detailWaktu') || {}, c = ambilLokal('detail') || {};
+    const ag = (ambilLokal('agenda') || []).flatMap(b => b.isi.map(x => noAgenda(x))).filter(Boolean);
+    const aktif = ORDERS.filter(o => o.status !== 'Selesai' && o.status !== 'Batal').map(o => o.no);
+    const nos = ag.concat(aktif).filter((n, i, a) => a.indexOf(n) === i)
+      .filter(n => !c[n] || Date.now() - (w[n] || 0) > 600000).slice(0, 15);
+    if (!nos.length) return;
+    api('infoBanyak', { nos: nos }).then(h => Object.keys(h || {}).forEach(n => {
+      const lama = c[n];
+      simpanDetail(n, h[n]);
+      if (DET && DET.no === n && !$('vDetail').classList.contains('hide') && JSON.stringify(lama) !== JSON.stringify(h[n])) { pakaiInfo(n, h[n]); EDK = []; renderDetail(); }
+    })).catch(() => {});
+  }
+  function noAgenda(x) { return x.no || ((String(x.ref || '').match(/HTGO-\d{4}-\d+/) || [])[0]) || ''; }
+  let LIHAT = '';
   async function bukaDetail(no, pertahankanPesan, diam) {
+    if (!diam) LIHAT = no;
     if (!diam) {
       tampilkan('vDetail'); if (!pertahankanPesan) pesan('');
       $('nBaru').classList.remove('on'); $('nLaporan').classList.remove('on'); $('nDaftar').classList.add('on');
@@ -869,23 +901,43 @@
     const c = (ambilLokal('detail') || {})[no];
     if (!diam) {
       if (c) { pakaiInfo(no, c); EDK = []; renderDetail(); }
-      else $('detail').innerHTML = '<div class="sk" style="height:150px"></div><div class="sk" style="height:90px"></div><div class="sk" style="height:200px"></div>';
+      else {
+        DET = null;
+        const o = ORDERS.find(x => x.no === no) || (CARI.hasil || []).find(x => x.no === no);
+        // kepala detail langsung tampil dari data daftar, sisanya menyusul
+        $('detail').innerHTML = '<button class="kembali" onclick="buka(\'vDaftar\')">&larr; Daftar order</button>' +
+          (o ? '<div class="kepala"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><span class="nomor">' + esc(o.no) + '</span>' + badge(o.status, o.jenis) + '</div>' +
+            '<h2>' + esc(o.nama) + '</h2><div class="ev">' + esc(o.event || '—') + '</div>' +
+            (o.jenis === 'Official Partner' ? '' : '<table style="margin-top:8px"><tr><td>Total</td><td>' + rp(o.total) + '</td></tr><tr class="tot"><td>Sisa</td><td>' + rp(o.sisa || 0) + '</td></tr></table>') + '</div>'
+            : '<div class="sk" style="height:150px"></div>') +
+          '<div class="sk" style="height:90px"></div><div class="sk" style="height:200px"></div>';
+      }
     }
     try {
       const r = await api('info', null, no);
       simpanDetail(no, r);
-      if ($('vDetail').classList.contains('hide') || (DET && DET.no !== no && c)) return;
+      if ($('vDetail').classList.contains('hide') || LIHAT !== no) return;   // pengguna sudah membuka order lain
       if (c && JSON.stringify(c) === JSON.stringify(r) && DET && DET.no === no) return;   // tidak ada perubahan
       pakaiInfo(no, r); EDK = []; renderDetail();
     } catch (e) { if (!diam) pesan(c ? 'Menampilkan data terakhir. ' + e.message : e.message, c ? 'warn' : 'err', false); }
   }
 
   async function aksi(nama, data, btn) {
+    const no = DET.no;
+    if (nama === 'prosesLunas' || nama === 'prosesDP') data = Object.assign({}, data, { tundaDokumen: true });
     await jalan(btn, async () => {
-      const r = await api(nama, data, DET.no);
-      pesan(esc((r && r.pesan) || 'Selesai.') + (r && r.url ? '<br>' + dokLink(r.nama, r.url) : ''), 'ok', true);
-      const no = DET.no;
-      const x = await api('info', null, no); simpanDetail(no, x); pakaiInfo(no, x); EDK = []; renderDetail();
+      const r = await api(nama, data, no);
+      const kwt = r && r.tundaKuitansi;
+      pesan(esc((r && r.pesan) || 'Selesai.') + (r && r.url ? '<br>' + dokLink(r.nama, r.url) : '') +
+        (kwt ? '<br><span class="putar" style="display:inline-block;vertical-align:-3px"></span> Membuat kuitansi…' : ''), 'ok', true);
+      if (r && r.info) terapkanInfo(no, r.info);   // detail terbaru ikut terkirim bersama hasil aksi
+      else { const x = await api('info', null, no); terapkanInfo(no, x); }
+      if (kwt) {   // kuitansi dibuat di belakang, layar tidak perlu menunggu
+        const teks = r.pesan;
+        api(kwt === 'DP' ? 'buatKuitansiDP' : 'buatKuitansiLunas', null, no)
+          .then(k => { pesan(esc(teks) + '<br>' + dokLink(k.nama, k.url), 'ok', true); if (k.info) terapkanInfo(no, k.info); })
+          .catch(e => pesan(esc(teks) + '<br>Kuitansi gagal dibuat: ' + esc(e.message) + '. Tekan "Buat kuitansi" di bagian Dokumen.', 'warn', true));
+      }
       api('daftar').then(o => { ORDERS = o; simpanLokal('init', { form: F, orders: o }); }).catch(() => {});
     });
   }
@@ -908,6 +960,7 @@
       if (d.linkInvoice) dk.push(dokLink('Invoice', d.linkInvoice));
       dk.push('<span class="dok"><a href="#" onclick="aksi(\'buatInvoice\', null, null); return false;">' + (d.linkInvoice ? 'Buat ulang invoice' : 'Buat invoice') + '</a></span>');
       if (d.linkKwtDp) dk.push(dokLink('Kuitansi DP', d.linkKwtDp)); else if (d.adaDp) dk.push('<span class="dok"><a href="#" onclick="aksi(\'buatKuitansiDP\', null, null); return false;">Buat kuitansi DP</a></span>');
+      if (!d.linkKwtL && !gr && (st === 'Lunas' || st === 'Selesai')) dk.push('<span class="dok"><a href="#" onclick="aksi(\'buatKuitansiLunas\', null, null); return false;">Buat kuitansi lunas</a></span>');
       if (d.linkKwtL) dk.push(dokLink('Kuitansi lunas', d.linkKwtL));
     }
     if (SP && SP.linkSurat) dk.push(dokLink('Surat', SP.linkSurat));
@@ -1057,9 +1110,11 @@
     const n = ag.reduce((a, b) => a + b.isi.length, 0);
     $('agenda').innerHTML = ag.length ? '<details class="card agenda" open><summary style="list-style:none;padding:0"><h3 style="margin:0">Agenda hari ini · ' + n + '</h3></summary>' +
       ag.map(b => '<div class="kat">' + esc(b.judul) + ' (' + b.isi.length + ')</div>' +
-        b.isi.map(x => '<div class="ben" style="font-size:13.5px;line-height:1.5"><b>' + esc(x.judul) + '</b>' +
+        b.isi.map(x => { const no = noAgenda(x);
+          return '<a class="ben agi" href="#"' + (no ? ' onclick="bukaDetail(\'' + no + '\'); return false;"' : '') + '><div class="agi-isi"><b>' + esc(x.judul) + '</b>' +
           (x.status ? ' <span class="badge ' + (x.penting ? 'b-Batal' : 'b-Menunggu') + '">' + esc(x.status) + '</span>' : '') + '<br>' +
-          x.baris.map(esc).join('<br>') + '<div class="hint nomor">' + esc(x.ref) + '</div></div>').join('')).join('') + '</details>' : '';
+          x.baris.map(esc).join('<br>') + '<div class="hint nomor">' + esc(x.ref) + '</div></div>' +
+          (no ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>' : '') + '</a>'; }).join('')).join('') + '</details>' : '';
   }
 
   function aturPeriode(awal) {
