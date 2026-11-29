@@ -286,6 +286,13 @@
   .jarak b { color: var(--navy2); font-size: 14px; }
   .lokasi-saya { width: 100%; margin-top: 8px; }
 
+  .fl > label.isian, .isian { display: block; margin-bottom: 0; margin-top: 8px; background: var(--latar); border-radius: 14px; padding: 8px 12px; border: 1.5px solid transparent; transition: border-color .2s, background .2s; }
+  .isian:focus-within { border-color: var(--navy); background: #fff; }
+  .isian span { display: block; font-size: 11.5px; color: var(--abu); font-weight: 700; }
+  .isian input { width: 100%; border: 0; background: none; padding: 2px 0; font-size: 15px; font-weight: 600; color: var(--navy2); outline: none; }
+  .isian input::placeholder { color: #A3A9B3; font-weight: 500; }
+  .isian:has(input.salah) { border-color: #DC2626; background: #FEF2F2; }
+  .isian input.salah::placeholder { color: #E3A0A0; }
   .dorong { margin-top: 16px; display: flex; gap: 12px; align-items: center; background: var(--kuning-muda); border-radius: 16px; padding: 12px 12px 12px 14px; animation: masuk .4s var(--pegas); }
   .dorong .tx { flex: 1; font-size: 12.5px; color: var(--abu2); line-height: 1.4; }
   .dorong .tx b { display: block; color: var(--navy2); font-size: 13.5px; }
@@ -353,8 +360,8 @@
   .tautan { border: 0; background: none; padding: 0; font: inherit; color: var(--navy); font-weight: 700; text-decoration: underline; cursor: pointer; }
   .menu-atas { display: none; }
 
-  .toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; z-index: 30; background: var(--navy2); color: #fff;
-    font-size: 13px; font-weight: 600; border-radius: 14px; padding: 10px 14px; transition: opacity .3s, transform .4s var(--pegas); pointer-events: none; max-width: calc(100% - 32px); }
+  .toast { position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -20px); opacity: 0; z-index: 30; background: var(--navy2); color: #fff;
+    font-size: 13px; font-weight: 600; border-radius: 14px; padding: 10px 14px; transition: opacity .3s, transform .4s var(--pegas); pointer-events: none; max-width: calc(100% - 32px); box-shadow: 0 10px 24px -10px rgba(17,24,39,.5); }
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } .muncul { opacity: 1; transform: none; } }
@@ -408,7 +415,6 @@
     .lembar.buka .panel { transform: translate(-50%, -50%) scale(1); opacity: 1; }
     .pegangan, .tarik { display: none; }
     .lb-foto, .menuju { border-radius: 24px 24px 0 0; }
-    .toast { bottom: 28px; }
   }
 </style>
 </head>
@@ -939,6 +945,12 @@
         '<div class="ket">Ongkir sudah termasuk antar dan jemput. ' + rp(og.perKm) + ' / km dari HTGO, minimal ' + rp(og.minimal) + '.</div>' +
       '</div></div>';
     h += '<div id="dorong"></div>';
+    // data pemesan (wajib): diisi sekali, diingat di perangkat ini
+    h += '<div class="fl data-p"><div class="lbl">Data pemesan <small>wajib diisi</small></div>' +
+      '<label class="isian"><span>Nama kamu</span><input id="fNama" autocomplete="name" maxlength="60" placeholder="Contoh: Rina Putri" value="' + esc(DP.nama) + '"></label>' +
+      '<label class="isian"><span>Nama acara / event</span><input id="fAcara" maxlength="80" placeholder="Contoh: Dies Natalis FISIP Unand 2026" value="' + esc(DP.acara) + '"></label>' +
+      '<label class="isian"><span>Venue / tempat acara</span><input id="fVenue" maxlength="100" placeholder="Contoh: Auditorium Unand, Limau Manis" value="' + esc(DP.venue) + '"></label>' +
+      '<div class="ket">Biar invoice dan persiapan unit langsung tepat. Nomor WA kamu otomatis terlihat saat chat.</div></div>';
     $('psIsi').innerHTML = h;
     gambarTambahan();
     pasangForm();
@@ -1073,6 +1085,15 @@
     return t + ' (' + h + ' hari)';
   }
 
+  /* ---------- data pemesan (diingat di perangkat ini saja) ---------- */
+  const DP = (() => { try { return Object.assign({ nama: '', acara: '', venue: '' }, JSON.parse(localStorage.getItem('htgo_pemesan') || '{}')); } catch (e) { return { nama: '', acara: '', venue: '' }; } })();
+  document.addEventListener('input', e => {
+    const k = { fNama: 'nama', fAcara: 'acara', fVenue: 'venue' }[e.target.id]; if (!k) return;
+    DP[k] = e.target.value; e.target.classList.remove('salah');
+    try { localStorage.setItem('htgo_pemesan', JSON.stringify(DP)); } catch (x) { /* abaikan */ }
+    if (F) perbaruiLinkWa();
+  });
+
   /* ---------- unit yang dipesan ---------- */
   function unitHT() {
     if (F.mode === 'unit') return F.unit;
@@ -1202,13 +1223,25 @@
     } else baris.push('Pengiriman: Ambil sendiri');
     if (r && r.sembunyi) baris.push('Perkiraan sewa: ' + rp(r.total) + ' / hari (harga ' + h + ' hari dikonfirmasi admin)');
     else if (r) baris.push('Perkiraan total: ' + rp(r.total + (og && og.biaya ? og.biaya : 0)) + (F.mulai ? '' : ' / hari'));
-    return buka + '\n\n' + baris.join('\n') + '\n\nNama: \nAcara: ';
+    return buka + '\n\nNama: ' + DP.nama.trim() + '\nAcara: ' + DP.acara.trim() + '\nLokasi acara: ' + DP.venue.trim() + '\n\n' + baris.join('\n');
   }
   function perbaruiLinkWa() { const l = linkWa(teksPesan()); $('kirimWa').href = l; $('bukaLagi').href = l; }
   // Konfirmasi ditampilkan setelah penyewa kembali dari WhatsApp (bukan saat WA sedang dibuka),
   // supaya tidak ada animasi yang terpotong ketika HP berpindah aplikasi.
   let MENUJU = false;
   function tampilMenuju() { if (!MENUJU || !LEMBAR) return; MENUJU = false; $('menuju').classList.add('on'); }
+  // data pemesan wajib lengkap sebelum ke WhatsApp
+  function cekDataPemesan() {
+    const kurang = [['fNama', 'nama'], ['fAcara', 'acara'], ['fVenue', 'venue']].filter(x => !DP[x[1]].trim()).map(x => x[0]);
+    document.querySelectorAll('.data-p input').forEach(i => i.classList.toggle('salah', kurang.indexOf(i.id) >= 0));
+    if (!kurang.length) return true;
+    const el = $(kurang[0]);
+    el.closest('.fl').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => el.focus({ preventScroll: true }), 350);
+    toast('Isi ' + (kurang.length > 1 ? 'data pemesan dulu ya' : el.closest('label').querySelector('span').textContent.toLowerCase() + ' dulu ya'));
+    return false;
+  }
+  $('kirimWa').addEventListener('click', e => { if (!cekDataPemesan()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   $('kirimWa').addEventListener('click', () => {
     perbaruiLinkWa(); MENUJU = true; catat('wa');
     setTimeout(() => { if (document.visibilityState === 'visible') tampilMenuju(); }, 1600);
