@@ -78,6 +78,55 @@
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .lencana path { stroke-dashoffset: 0; } }
   :focus-visible { outline: 2.5px solid var(--navy); outline-offset: 2px; }
   @media (min-width: 900px) { .wrap { max-width: 520px; padding-top: 40px; } h1 { font-size: 32px; } }
+
+  /* pesan ulang untuk panitia berikutnya */
+  .ulang { margin-top: 14px; text-align: left; display: flex; gap: 12px; align-items: center; background: var(--navy); color: #fff; border-radius: 16px; padding: 14px; text-decoration: none; }
+  .ulang b { display: block; font-size: 14px; color: var(--kuning); }
+  .ulang span { font-size: 12.5px; color: #D1D5DB; font-weight: 500; }
+  .ulang svg { width: 20px; height: 20px; flex: none; margin-left: auto; color: var(--kuning); }
+
+  /* kartu Mitra */
+  body.mode-kartu .verif { display: none; }
+  #kartuWrap { display: none; }
+  body.mode-kartu #kartuWrap { display: block; }
+  .kartu { position: relative; overflow: hidden; background: var(--navy2); color: #F9FAFB; border-radius: 24px; padding: 20px 20px 18px; box-shadow: 0 24px 48px -24px rgba(17,24,39,.55); }
+  .kartu.utama { background: var(--kuning); color: var(--navy2); }
+  .kartu::after { content: ''; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; border: 22px solid var(--kuning); opacity: .14; }
+  .kartu.utama::after { border-color: var(--navy2); opacity: .08; }
+  .k-atas { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; }
+  .k-logo { font-weight: 800; font-size: 17px; letter-spacing: .02em; }
+  .k-logo i { font-style: normal; color: var(--kuning); } .utama .k-logo i { color: var(--navy2); }
+  .k-logo small { font-weight: 600; color: #D1D5DB; margin-left: 4px; font-size: 14px; } .utama .k-logo small { color: var(--navy); }
+  .k-lvl { font-size: 12px; font-weight: 800; background: var(--kuning); color: var(--navy2); border-radius: 99px; padding: 4px 11px; }
+  .utama .k-lvl { background: var(--navy2); color: var(--kuning); }
+  .k-label { margin: 24px 0 2px; font-size: 12px; color: #D1D5DB; } .utama .k-label { color: var(--navy); }
+  .k-nama { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.01em; }
+  .k-pewaris { margin: 2px 0 0; font-size: 12.5px; color: #D1D5DB; } .utama .k-pewaris { color: var(--navy); }
+  .slot { display: flex; gap: 10px; margin: 20px 0 10px; flex-wrap: wrap; position: relative; z-index: 1; }
+  .slot i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 2px dashed var(--kuning); color: var(--kuning); font-style: normal; }
+  .slot i svg { width: 22px; height: 22px; }
+  .slot i.on { background: var(--kuning); border-style: solid; color: var(--navy2); }
+  .utama .slot i { border-color: var(--navy2); color: var(--navy2); } .utama .slot i.on { background: var(--navy2); color: var(--kuning); }
+  .slot i.cap { animation: cap .7s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes cap { 0% { transform: scale(2.4) rotate(-25deg); opacity: 0; } 60% { transform: scale(.88) rotate(4deg); opacity: 1; } 100% { transform: none; } }
+  .k-prog { margin: 0; font-size: 14.5px; font-weight: 700; }
+  .k-bawah { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 20px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.16); position: relative; z-index: 1; }
+  .utama .k-bawah { border-color: rgba(17,24,39,.15); }
+  .k-kode { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 17px; letter-spacing: .14em; color: var(--kuning); font-weight: 700; }
+  .utama .k-kode { color: var(--navy2); }
+  .k-kecil { font-size: 11.5px; color: #D1D5DB; line-height: 1.5; text-align: right; } .utama .k-kecil { color: var(--navy); }
+  .k-kecil.kiri { text-align: left; }
+  .toast-stempel { text-align: center; margin: 0 0 14px; }
+  .toast-stempel b { display: block; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .toast-stempel span { color: var(--abu2); font-size: 14px; }
+  .aksi-k { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .aksi-k button, .aksi-k a { margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; padding: 13px 10px; border-radius: 14px; font-size: 14px; font-weight: 800; }
+  .aksi-k .sek { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--garis); }
+  .aksi-k .pen { grid-column: 1 / -1; background: var(--navy); color: var(--kuning); }
+  .riwayat div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 14px; border-top: 1px solid var(--garis); }
+  .riwayat div:first-child { border-top: 0; }
+  .riwayat span { color: var(--abu); white-space: nowrap; }
+  .riwayat b { font-weight: 700; }
 </style>
 </head>
 <body>
@@ -87,6 +136,9 @@
     <a href="katalog/">Katalog sewa</a>
   </div>
 
+  <div id="kartuWrap"></div>
+
+  <div class="verif">
   <span class="pita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Verifikasi resmi</span>
   <h1>Cek keaslian kuitansi</h1>
   <p class="sub">Pastikan kuitansi atau nota yang kamu terima benar diterbitkan HTGO Padang.</p>
@@ -110,6 +162,8 @@
   <div class="card info">
     <span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg></span>
     <div><b>Kenapa perlu dicek?</b><span>Setiap kuitansi HTGO punya nomor unik dan kode QR. Kalau data tidak cocok, jangan jadikan bukti pembayaran dan hubungi kami.</span></div>
+  </div>
+
   </div>
 
   <footer>Pertanyaan: WA <a href="https://wa.me/62895352627700">0895-3526-27700</a> · <a href="katalog/">Katalog sewa</a></footer>
@@ -163,6 +217,8 @@
     if (h.ok) {
       html += '<p>Data di bawah tercatat di sistem HTGO Padang.</p><div class="rinci">' + (h.data || []).map(d => '<div><span>' + esc(d[0]) + '</span><b>' + esc(d[1]) + '</b></div>').join('') + '</div>';
       if (h.catatan) html += '<p class="catatan">' + esc(h.catatan) + '</p>';
+      if (h.pesanUlang && h.pesanUlang.url) html += '<a class="ulang" href="' + esc(h.pesanUlang.url) + '"><span><b>Panitia ' + esc(h.pesanUlang.acara) + ' berikutnya?</b><span>Pesan HT untuk acara ini, unit &amp; harga tahun ini.</span></span>' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>';
       html += '<p class="kecil" style="margin-top:12px">Pastikan data ini sama dengan dokumen yang kamu terima.</p>';
     } else {
       html += '<p>' + esc(h.pesan || '') + '</p>';
@@ -184,8 +240,85 @@
     cek({ no: no, nominal: nominal });
   });
 
+  /* ---------- Kartu Mitra HTGO ---------- */
+  const IK_CEK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  const IK_HADIAH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>';
+  const simpanHp = (k, n) => { try { localStorage.setItem('htgo_mitra', JSON.stringify({ kode: k, nama: n })); } catch (e) { /* abaikan */ } };
+  const kodeHp = () => { try { return (JSON.parse(localStorage.getItem('htgo_mitra') || 'null') || {}).kode || ''; } catch (e) { return ''; } };
+  const tglId = t => { const d = new Date(t + 'T00:00:00'); return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  let KARTU = null;
+  async function muatKartu(params, stempel) {
+    document.body.classList.add('mode-kartu');
+    document.title = 'Kartu Mitra | HTGO Padang';
+    $('kartuWrap').innerHTML = '<div class="card masuk"><div class="memuat"><span class="putar"></span>' + (stempel ? 'Mengambil stempel…' : 'Membuka kartu…') + '</div></div>';
+    let h;
+    try { try { h = await ambilFetch(params); } catch (e1) { h = await ambil(params); } }
+    catch (e) { h = { ok: false, judul: 'Tidak dapat terhubung', pesan: 'Coba lagi beberapa saat lagi.' }; }
+    if (!h || !h.ok) {
+      $('kartuWrap').innerHTML = '<div class="card hasil no masuk"><div class="lencana">' + IKON_NO + '</div><h2>' + esc((h && h.judul) || 'Kartu tidak ditemukan') + '</h2><p>' + esc((h && h.pesan) || '') + '</p></div>' +
+        '<div class="aksi-k"><a class="pen" href="katalog/">Lihat katalog HTGO</a></div>';
+      return;
+    }
+    KARTU = h; simpanHp(h.kode, h.nama);
+    history.replaceState(null, '', '?m=' + encodeURIComponent(h.kode));
+    gambarKartu(h, stempel && h.stempelBaru);
+  }
+  function gambarKartu(h, baru) {
+    const penuh = h.hitung > 0 && h.isi === 0, isi = penuh ? h.kel : h.isi;
+    const prog = penuh && !h.bonusSiap ? 'Kartu penuh 🎉 Sewa berikutnya memulai kartu baru.' : h.progres;
+    const utama = h.level === 'Mitra Utama';
+    let html = '';
+    if (baru) html += '<div class="toast-stempel masuk"><b>Stempel didapat!</b><span>' + esc(h.acara || 'Terima kasih sudah sewa') + '</span></div>';
+    else if (h.sudah) html += '<div class="toast-stempel masuk"><span>Stempel order ini sudah tercatat di kartu kakak.</span></div>';
+    html += '<div class="kartu masuk' + (utama ? ' utama' : '') + '"><div class="k-atas"><span class="k-logo">HTG<i>O</i><small>Mitra</small></span>' + (h.level ? '<span class="k-lvl">' + esc(h.level) + '</span>' : '') + '</div>' +
+      '<p class="k-label">Pemegang kartu</p><p class="k-nama">' + esc(h.nama) + '</p>' +
+      (h.pewaris && h.pewaris.length ? '<p class="k-pewaris">Diwariskan dari ' + h.pewaris.map(esc).join(', ') + '</p>' : '') +
+      '<div class="slot">' + Array.from({ length: h.kel }, (_, i) => '<i class="' + (i < isi ? 'on' : '') + (baru && i === isi - 1 ? ' cap' : '') + '">' + (i < isi ? IK_CEK : i === h.kel - 1 ? IK_HADIAH : '') + '</i>').join('') + '</div>' +
+      '<p class="k-prog">' + esc(h.hangus ? 'Kartu sudah tidak aktif. Sewa lagi untuk memulai stempel baru.' : prog) + '</p>' +
+      '<div class="k-bawah"><div><div class="k-kecil kiri">Kode</div><div class="k-kode">' + esc(h.kode) + '</div></div><div class="k-kecil">' +
+      (h.aktifSampai ? 'Aktif s.d. ' + tglId(h.aktifSampai) + '<br>' : '') + 'Boleh diwariskan</div></div></div>';
+    html += '<div class="aksi-k" style="margin-top:14px"><a class="pen" href="katalog/">Pesan HT lagi</a>' +
+      '<button class="sek" onclick="wariskan()">Wariskan kartu</button><button class="sek" onclick="salinLink(this)">Salin link</button>' +
+      (utama ? '<button class="sek" style="grid-column:1/-1" onclick="bagikanStory(this)">Bagikan ke story IG</button>' : '') + '</div>';
+    html += '<div class="card" style="margin-top:14px"><h3>Cara pakai</h3><p class="kecil" style="margin:6px 0 0">Pesan dari nomor WA yang sama, kartu langsung dikenali. Dari nomor lain, sebutkan kode <b>' + esc(h.kode) + '</b>. Bonus ' + h.bonusUnit + ' HT di setiap sewa ke-' + h.kel +
+      ' (minimal sewa berlaku). Simpan halaman ini: buka menu browser lalu <b>Tambahkan ke Layar Utama</b>.</p></div>';
+    if (h.stempel && h.stempel.length) html += '<div class="card riwayat"><h3>Riwayat stempel</h3>' + h.stempel.slice().reverse().map(s => '<div><b>' + esc(s.acara || 'Sewa HT') + '</b><span>' + tglId(s.tgl) + '</span></div>').join('') + '</div>';
+    $('kartuWrap').innerHTML = html;
+    if (baru) { try { navigator.vibrate && setTimeout(() => navigator.vibrate([30, 40, 60]), 350); } catch (e) { /* abaikan */ } }
+  }
+  function linkKartu() { return location.origin + location.pathname + '?m=' + encodeURIComponent(KARTU.kode); }
+  async function wariskan() {
+    const t = 'Ini kartu Mitra HTGO untuk sewa HT acara kita berikutnya 🙌\nSebutkan kode ' + KARTU.kode + ' saat pesan ke HTGO Padang, progres stempelnya ikut.\n' + linkKartu();
+    if (navigator.share) { try { await navigator.share({ title: 'Kartu Mitra HTGO', text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    location.href = 'https://wa.me/?text=' + encodeURIComponent(t);
+  }
+  async function salinLink(b) {
+    try { await navigator.clipboard.writeText(linkKartu()); b.textContent = 'Tersalin ✓'; setTimeout(() => { b.textContent = 'Salin link'; }, 1600); } catch (e) { prompt('Salin link kartu:', linkKartu()); }
+  }
+  async function bagikanStory(b) {
+    const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    try { await document.fonts.load('800 80px Jakarta'); } catch (e) { /* font cadangan */ }
+    g.fillStyle = '#FFC80A'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(17,24,39,.08)'; g.lineWidth = 90; g.beginPath(); g.arc(W - 40, 260, 330, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#111827'; g.font = '800 64px Jakarta, sans-serif'; g.fillText('HTGO', 96, 200);
+    g.font = '600 40px Jakarta, sans-serif'; g.fillText('Padang', 96, 256);
+    g.font = '800 120px Jakarta, sans-serif'; g.fillText('Mitra', 96, 820); g.fillText('Utama', 96, 950);
+    g.font = '600 48px Jakarta, sans-serif'; g.fillText(KARTU.nama, 96, 1060);
+    g.font = '800 200px Jakarta, sans-serif'; g.fillText(String(KARTU.hitung), 96, 1420);
+    g.font = '600 46px Jakarta, sans-serif'; g.fillText('acara bersama HTGO', 96, 1490);
+    g.font = '600 40px Jakarta, sans-serif'; g.fillText('Sewa HT, Intercom & TOA di Padang · @htgo.padang', 96, 1780);
+    c.toBlob(async blob => {
+      const file = new File([blob], 'mitra-htgo.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mitra-htgo.png'; a.click();
+    }, 'image/png');
+  }
+
   const q = new URLSearchParams(location.search);
-  if (q.get('k')) cek({ k: q.get('k') });
+  if (q.get('st')) muatKartu({ st: q.get('st'), kartu: kodeHp() }, true);
+  else if (q.get('m')) muatKartu({ m: q.get('m') });
+  else if (q.get('k')) cek({ k: q.get('k') });
   else if (q.get('no')) {
     $('no').value = q.get('no'); $('nominal').value = q.get('nominal') ? Number(q.get('nominal')).toLocaleString('id-ID') : '';
     cek({ no: q.get('no'), nominal: q.get('nominal') || '' });
