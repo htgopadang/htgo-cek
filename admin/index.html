@@ -689,7 +689,7 @@
   const v = id => $(id).value;
   const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const APP_VERSI = '2026-11-30f';
+  const APP_VERSI = '2026-11-30g';
   let KEY = '';
   try { KEY = localStorage.getItem('htgo_key') || ''; } catch (e) { /* mode privat */ }
   let F = null, ED = [], ORDERS = [], DET = null, SP = null, EDK = [], EDIT = null, FILTER = 'aktif', TERAKHIR = 0, CARI = { q: '', hasil: [] };
@@ -799,6 +799,7 @@
     if (id === 'vBeranda') renderBeranda();
     if (id === 'vUnit') muatAset();
     if (id === 'vMitra') muatMitra();
+    if (id === 'vLainnya') siapkanMitra();   // disiapkan di belakang layar, jadi halaman Mitra langsung tampil
     if (id === 'vPengaturan') { if (SET && SET_ASLI && JSON.stringify(SET) !== SET_ASLI) SET = JSON.parse(SET_ASLI); muatPengaturan(); }
     window.scrollTo(0, 0);
   }
@@ -2363,9 +2364,20 @@
   }
 
   // Halaman Mitra
+  let MITRA_JANJI = null, MITRA_WAKTU = 0;
+  function siapkanMitra(paksa) {
+    if (MITRA_JANJI) return MITRA_JANJI;
+    if (!paksa && Date.now() - MITRA_WAKTU < 120000) return Promise.resolve(MITRA_DATA);
+    MITRA_JANJI = api('daftarMitra').then(d => { MITRA_DATA = d; MITRA_WAKTU = Date.now(); simpanLokal('mitra', d); return d; })
+      .finally(() => { MITRA_JANJI = null; });
+    MITRA_JANJI.catch(() => {});
+    return MITRA_JANJI;
+  }
   async function muatMitra() {
-    MITRA_DATA = ambilLokal('mitra'); if (MITRA_DATA) renderMitra();
-    try { MITRA_DATA = await api('daftarMitra'); simpanLokal('mitra', MITRA_DATA); renderMitra(); }
+    MITRA_DATA = MITRA_DATA || ambilLokal('mitra');
+    if (MITRA_DATA) renderMitra();
+    else $('mitraIsi').innerHTML = '<div class="card"><div class="hint" style="display:flex;gap:10px;align-items:center;margin:0"><span class="putar"></span>Menghitung kartu dari data order…</div></div>';
+    try { await siapkanMitra(); if (!$('vMitra').classList.contains('hide')) renderMitra(); }
     catch (e) { if (!MITRA_DATA) $('mitraIsi').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; }
   }
   function renderMitra(cari) {
