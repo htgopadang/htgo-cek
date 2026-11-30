@@ -292,6 +292,13 @@
   .isian span { display: block; font-size: 11.5px; color: var(--abu); font-weight: 700; }
   .isian input { width: 100%; border: 0; background: none; padding: 2px 0; font-size: 15px; font-weight: 600; color: var(--navy2); outline: none; }
   .isian input::placeholder { color: #A3A9B3; font-weight: 500; }
+  .isian span small { font-weight: 500; }
+  .tambah-opsi { display: block; margin-top: 10px; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--navy); cursor: pointer; }
+  .tambah-opsi small { color: var(--abu); font-weight: 500; }
+  #ekstra[hidden], .tambah-opsi[hidden] { display: none; }
+  .mitra-hp { display: flex; gap: 10px; align-items: center; margin-top: 8px; background: var(--navy2); color: #fff; border-radius: 14px; padding: 10px 12px; }
+  .mitra-hp .bt { width: 30px; height: 30px; border-radius: 50%; background: var(--kuning); color: var(--navy2); display: grid; place-items: center; font-weight: 800; flex: none; }
+  .mitra-hp b { display: block; font-size: 13.5px; } .mitra-hp small { font-size: 12px; color: #D1D5DB; }
   .isian:has(input.salah) { border-color: #DC2626; background: #FEF2F2; }
   .isian input.salah::placeholder { color: #E3A0A0; }
   .pil.dua button small { display: block; font-size: 11px; font-weight: 600; opacity: .75; margin-top: 1px; }
@@ -970,12 +977,21 @@
       '</div></div>';
     h += '<div id="dorong"></div>';
     // data pemesan (wajib): diisi sekali, diingat di perangkat ini
+    const adaEkstra = DP.org || DP.ig || DP.kode;
     h += '<div class="fl data-p"><div class="lbl">Data pemesan <small>wajib diisi</small></div>' +
+      (MITRA_HP && MITRA_HP.kode ? '<div class="mitra-hp"><span class="bt">★</span><span><b>Mitra HTGO · ' + esc(MITRA_HP.nama || '') + '</b><small>Kode ' + esc(MITRA_HP.kode) + ' ikut terkirim, stempel tercatat otomatis.</small></span></div>' : '') +
       '<label class="isian"><span>Nama kamu</span><input id="fNama" autocomplete="name" maxlength="60" placeholder="Contoh: Rina Putri" value="' + esc(DP.nama) + '"></label>' +
       '<label class="isian"><span>Nama acara / event</span><input id="fAcara" maxlength="80" placeholder="Contoh: Dies Natalis FISIP Unand 2026" value="' + esc(DP.acara) + '"></label>' +
       '<label class="isian"><span>Venue / tempat acara</span><input id="fVenue" maxlength="100" placeholder="Contoh: Auditorium Unand, Limau Manis" value="' + esc(DP.venue) + '"></label>' +
+      '<button type="button" class="tambah-opsi" id="bukaEkstra"' + (adaEkstra ? ' hidden' : '') + '>+ Organisasi, IG acara' + (MITRA_HP && MITRA_HP.kode ? '' : ', kode Mitra') + ' <small>(opsional)</small></button>' +
+      '<div id="ekstra"' + (adaEkstra ? '' : ' hidden') + '>' +
+        '<label class="isian"><span>Organisasi <small>(opsional)</small></span><input id="fOrg" maxlength="80" placeholder="Contoh: BEM FISIP Unand" value="' + esc(DP.org) + '"></label>' +
+        '<label class="isian"><span>IG acara / organisasi <small>(opsional)</small></span><input id="fIg" maxlength="40" autocapitalize="off" placeholder="Contoh: @diesnatalisfisip" value="' + esc(DP.ig) + '"></label>' +
+        (MITRA_HP && MITRA_HP.kode ? '' : '<label class="isian"><span>Kode Mitra HTGO <small>(kalau punya)</small></span><input id="fKode" maxlength="12" autocapitalize="characters" placeholder="MTR-…" value="' + esc(DP.kode) + '"></label>') +
+      '</div>' +
       '<div class="ket">Biar invoice dan persiapan unit langsung tepat. Nomor WA kamu otomatis terlihat saat chat.</div></div>';
     $('psIsi').innerHTML = h;
+    if ($('bukaEkstra')) $('bukaEkstra').onclick = () => { $('ekstra').hidden = false; $('bukaEkstra').hidden = true; $('fOrg').focus(); };
     gambarTambahan();
     pasangForm();
     if (F.antar) siapkanPeta();
@@ -1110,9 +1126,13 @@
   }
 
   /* ---------- data pemesan (diingat di perangkat ini saja) ---------- */
-  const DP = (() => { try { return Object.assign({ nama: '', acara: '', venue: '' }, JSON.parse(localStorage.getItem('htgo_pemesan') || '{}')); } catch (e) { return { nama: '', acara: '', venue: '' }; } })();
+  const DP = (() => { const a = { nama: '', acara: '', venue: '', org: '', ig: '', kode: '' }; try { return Object.assign(a, JSON.parse(localStorage.getItem('htgo_pemesan') || '{}')); } catch (e) { return a; } })();
+  // Kartu Mitra HTGO yang tersimpan di HP ini (dari halaman kartu) & pesanan ulang dari kuitansi tahun lalu
+  const MITRA_HP = (() => { try { return JSON.parse(localStorage.getItem('htgo_mitra') || 'null'); } catch (e) { return null; } })();
+  const ACARA_ULANG = (() => { try { return (new URLSearchParams(location.search).get('acara') || '').trim().slice(0, 80); } catch (e) { return ''; } })();
+  if (ACARA_ULANG) DP.acara = ACARA_ULANG;
   document.addEventListener('input', e => {
-    const k = { fNama: 'nama', fAcara: 'acara', fVenue: 'venue' }[e.target.id]; if (!k) return;
+    const k = { fNama: 'nama', fAcara: 'acara', fVenue: 'venue', fOrg: 'org', fIg: 'ig', fKode: 'kode' }[e.target.id]; if (!k) return;
     DP[k] = e.target.value; e.target.classList.remove('salah');
     try { localStorage.setItem('htgo_pemesan', JSON.stringify(DP)); } catch (x) { /* abaikan */ }
     if (F) perbaruiLinkWa();
@@ -1265,7 +1285,9 @@
     } else baris.push('Pengiriman: Ambil sendiri');
     if (r && r.sembunyi) baris.push('Harga: mohon info total sewa ' + h + ' hari');
     else if (r) baris.push('Perkiraan total: ' + rp(r.total + (og && og.biaya ? og.biaya : 0)) + (F.mulai ? '' : ' / hari'));
-    return buka + '\n\nNama: ' + DP.nama.trim() + '\nAcara: ' + DP.acara.trim() + '\nLokasi acara: ' + DP.venue.trim() + '\n\n' + baris.join('\n');
+    const kode = (MITRA_HP && MITRA_HP.kode) || (DP.kode || '').trim().toUpperCase();
+    const ekstra = (DP.org.trim() ? '\nOrganisasi: ' + DP.org.trim() : '') + (DP.ig.trim() ? '\nIG acara: @' + DP.ig.trim().replace(/^@/, '') : '') + (kode ? '\nKode Mitra: ' + kode : '');
+    return buka + '\n\nNama: ' + DP.nama.trim() + '\nAcara: ' + DP.acara.trim() + '\nLokasi acara: ' + DP.venue.trim() + ekstra + '\n\n' + baris.join('\n');
   }
   function perbaruiLinkWa() { const l = linkWa(teksPesan()); $('kirimWa').href = l; $('bukaLagi').href = l; }
   // Konfirmasi ditampilkan setelah penyewa kembali dari WhatsApp (bukan saat WA sedang dibuka),
@@ -1461,6 +1483,8 @@
   if (lokal && lokal.ok) D = lokal;
   tampil();
   muat();
+  if (ACARA_ULANG) setTimeout(() => toast('Pesan untuk ' + ACARA_ULANG), 900);
+  else if (MITRA_HP && MITRA_HP.nama) setTimeout(() => toast('Halo Kak ' + String(MITRA_HP.nama).split(' ')[0] + ', Mitra HTGO ★'), 900);
 </script>
 </body>
 </html>
