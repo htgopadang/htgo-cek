@@ -406,6 +406,43 @@
   .stk-pratinjau { display: flex; gap: 14px; align-items: flex-end; justify-content: center; padding: 14px; background: var(--input); border-radius: 14px; margin-top: 12px; }
   .stk-pratinjau figure { margin: 0; text-align: center; font-size: 11px; color: var(--abu); }
   .stk-pratinjau .s-qr, .stk-pratinjau .s-bat { background: #fff; border: 1px dashed #CBD0D8; display: grid; place-items: center; margin: 0 auto 6px; }
+
+  /* ---------- Mitra HTGO ---------- */
+  .bonus-tag { grid-column: 1/-1; font-size: 12.5px; font-weight: 700; color: var(--emas); background: var(--kuning2); padding: 6px 10px; border-radius: 10px; }
+  .mitra-chip { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: var(--navy2); color: #fff; font-size: 13px; }
+  .mitra-chip .bt { width: 30px; height: 30px; border-radius: 50%; background: var(--kuning); color: var(--navy2); display: grid; place-items: center; font-weight: 800; flex: none; }
+  .mitra-chip b { display: block; font-size: 13.5px; }
+  .mitra-chip small { color: #D1D5DB; font-size: 12px; }
+  .mitra-card { background: var(--navy2); color: #fff; }
+  .mitra-card h3 { color: #fff; }
+  .mitra-card .hint { color: #D1D5DB; }
+  .mitra-card .btn.sec { background: rgba(255,255,255,.12); color: #fff; box-shadow: none; border-color: transparent; }
+  .mitra-card .btn.pri { background: var(--kuning); color: var(--navy2); }
+  .stempel-dot svg { width: 15px; height: 15px; }
+  .mitra-card .kode { font-family: var(--mono); color: var(--kuning); letter-spacing: .08em; }
+  .stempel-dot { display: flex; gap: 8px; margin: 10px 0 6px; }
+  .stempel-dot i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 13px; border: 1.5px dashed var(--kuning); color: var(--kuning); }
+  .stempel-dot i.on { background: var(--kuning); color: var(--navy2); border-style: solid; }
+  .qr-stempel { background: #fff; border-radius: 18px; padding: 14px; display: grid; place-items: center; margin: 8px auto 4px; width: min(100%, 280px); }
+  .qr-stempel svg { width: 100%; height: auto; display: block; }
+  .pg-item { border-top: 1px solid var(--garis2); padding: 12px 0; }
+  .pg-item:first-of-type { border-top: 0; padding-top: 4px; }
+  .pg-item b { display: block; font-size: 14.5px; }
+  .pg-item .meta { font-size: 12.5px; color: var(--abu); margin: 2px 0 8px; }
+  .pg-item .baris-btn { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pg-item .baris-btn .btn { margin: 0; flex: 1; min-width: 0; padding: 10px; font-size: 13px; }
+  .angka-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .angka-3 div { background: var(--input); border-radius: 14px; padding: 10px; text-align: center; }
+  .angka-3 b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .angka-3 small { font-size: 11.5px; color: var(--abu); }
+  .mitra-baris { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid var(--garis2); cursor: pointer; }
+  .mitra-baris:first-child { border-top: 0; }
+  .mitra-baris .isi { flex: 1; min-width: 0; }
+  .mitra-baris .isi b { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mitra-baris .isi span { font-size: 12px; color: var(--abu); }
+  .mitra-baris .n { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 15px; }
+  .lvl { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--kuning2); color: var(--emas); white-space: nowrap; }
+  .lvl.utama { background: var(--navy2); color: var(--kuning); }
 </style>
 </head>
 <body>
@@ -436,6 +473,7 @@
     <div class="salam-adm"><small id="tglHariIni"></small><h1 id="salamTeks">Halo</h1></div>
     <div id="ringkas" class="ringkas"></div>
     <div id="tindak"></div>
+    <div id="pengingat"></div>
     <div class="aksi-cepat">
       <button onclick="orderBaru(); setTimeout(() => $('chat').focus(), 300)"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.2 7.9L3 21l1.1-4.6A9 9 0 1 1 21 12z"/></svg></span>Tempel chat</button>
       <button onclick="scanKembali()"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></span>Unit kembali</button>
@@ -480,6 +518,11 @@
         <div><label>No. WA *</label><input id="wa" inputmode="tel"></div>
       </div>
       <label>Event / organisasi</label><input id="event">
+      <div class="grid">
+        <div><label>IG acara</label><input id="ig" placeholder="@porsenifeb" autocapitalize="off" autocomplete="off"></div>
+        <div><label>Kode Mitra</label><input id="kodeMitra" placeholder="MTR-…" autocapitalize="characters" autocomplete="off"></div>
+      </div>
+      <div id="mitraForm"></div>
       <label>Area pemakaian</label><input id="area" placeholder="Padang">
       <div class="grid">
         <div><label>Mulai pakai *</label><input id="mulai" type="date"></div>
@@ -586,11 +629,18 @@
   </div>
 
   <!-- LAINNYA -->
+  <div id="vMitra" class="hide">
+    <button class="kembali" onclick="buka('vLainnya')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Lainnya</button>
+    <div class="judul-hal">Mitra HTGO</div>
+    <p class="sub-hal">Kartu stempel penyewa. Hitungan otomatis dari order yang selesai.</p>
+    <div id="mitraIsi"><div class="card"><p class="hint" style="margin:0">Memuat…</p></div></div>
+  </div>
   <div id="vLainnya" class="hide">
     <div class="judul-hal">Lainnya</div>
     <p class="sub-hal">Laporan, pengaturan, dan aplikasi.</p>
     <div class="menu-list">
       <button onclick="buka('vPengaturan')"><span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></span><span class="tx"><b>Pengaturan</b><small>Harga, stok, paket, ongkir, DP, jam</small></span><svg class="kn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button onclick="buka('vMitra')"><span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="12" r="1.6"/><circle cx="13" cy="12" r="1.6"/><path d="M17.5 10.5v3"/></svg></span><span class="tx"><b>Mitra HTGO</b><small>Kartu stempel penyewa &amp; bonus</small></span><svg class="kn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></button>
       <button onclick="buka('vLaporan')"><span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="tx"><b>Laporan</b><small>Bulanan, kuartalan, tahunan + PDF</small></span><svg class="kn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></button>
       <button onclick="buka('vUnit')"><span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="15" rx="2"/><path d="M14 7V2"/></svg></span><span class="tx"><b>Nomor unit</b><small>Kondisi & pemakaian tiap unit</small></span><svg class="kn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
@@ -639,7 +689,7 @@
   const v = id => $(id).value;
   const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const APP_VERSI = '2026-11-30e';
+  const APP_VERSI = '2026-11-30f';
   let KEY = '';
   try { KEY = localStorage.getItem('htgo_key') || ''; } catch (e) { /* mode privat */ }
   let F = null, ED = [], ORDERS = [], DET = null, SP = null, EDK = [], EDIT = null, FILTER = 'aktif', TERAKHIR = 0, CARI = { q: '', hasil: [] };
@@ -748,14 +798,16 @@
     if (id === 'vDaftar') renderDaftar();
     if (id === 'vBeranda') renderBeranda();
     if (id === 'vUnit') muatAset();
+    if (id === 'vMitra') muatMitra();
     if (id === 'vPengaturan') { if (SET && SET_ASLI && JSON.stringify(SET) !== SET_ASLI) SET = JSON.parse(SET_ASLI); muatPengaturan(); }
     window.scrollTo(0, 0);
   }
 
   /* ---------- FORM ORDER ---------- */
   function kosongkan(diam) {
-    ['chat', 'nama', 'wa', 'event', 'area', 'mulai', 'selesai', 'hariOverride', 'catatanJadwal', 'ongkir', 'alamat',
+    ['chat', 'nama', 'wa', 'event', 'ig', 'kodeMitra', 'area', 'mulai', 'selesai', 'hariOverride', 'catatanJadwal', 'ongkir', 'alamat',
       'diskonNego', 'alasanDiskon', 's_jabatan', 's_peserta'].forEach(i => $(i).value = '');
+    $('mitraForm').innerHTML = '';
     $('jenis').value = 'Sewa'; $('pengiriman').value = 'Ambil sendiri'; pilihSumber('WA');
     $('dpPersen').value = F.dpPersen; $('spGratis').value = F.spGratis; $('spDiskon').value = F.spDiskon;
     $('items').innerHTML = ''; tambahItem();
@@ -784,6 +836,10 @@
     $('items').appendChild(d);
     if (it) {
       d.querySelector('.u').value = it.kode; d.querySelector('.q').value = it.qty; d.querySelector('.e').checked = it.earpiece !== false;
+      if (it.bonus) {   // bonus Mitra tetap bonus saat order diubah
+        d.dataset.bonus = '1';
+        d.querySelector('.sesiLink').insertAdjacentHTML('beforebegin', '<div class="bonus-tag">★ Bonus Mitra HTGO · Rp0</div>');
+      }
       if (it.tanggal && it.tanggal.length) {
         d.querySelector('.s').value = it.sesi || '';
         d.querySelector('.t').value = it.tanggalTeks || it.tanggal.map(t => t.slice(8, 10) + '/' + t.slice(5, 7) + '/' + t.slice(0, 4)).join(', ');
@@ -840,9 +896,10 @@
 
   function kumpulkan() {
     const d = {};
-    ['jenis', 'dpPersen', 'nama', 'wa', 'event', 'area', 'mulai', 'selesai', 'hariOverride', 'catatanJadwal', 'pengiriman',
+    ['jenis', 'dpPersen', 'nama', 'wa', 'event', 'ig', 'kodeMitra', 'area', 'mulai', 'selesai', 'hariOverride', 'catatanJadwal', 'pengiriman',
       'ongkir', 'alamat', 'diskonNego', 'alasanDiskon', 'spGratis', 'spDiskon'].forEach(i => d[i] = v(i));
     d.items = [...document.querySelectorAll('#items .item')].map(x => ({ kode: x.querySelector('.u').value, qty: x.querySelector('.q').value, earpiece: x.querySelector('.e').checked,
+      bonus: x.dataset.bonus === '1',
       sesi: x.querySelector('.s').value.trim(), tanggal: daftarTanggal(x.querySelector('.t').value) }));
     const semua = [].concat(...d.items.map(i => i.tanggal)).sort();
     if (semua.length) { if (!d.mulai) d.mulai = semua[0]; if (!d.selesai) d.selesai = semua[semua.length - 1]; }
@@ -871,7 +928,8 @@
   function isiForm(r, judul) {
       $('jenis').value = r.jenis; aturJenis(true);
       if (r.sumber) pilihSumber(r.sumber);
-      ['nama', 'wa', 'event', 'area', 'mulai', 'selesai', 'hariOverride', 'catatanJadwal', 'alamat', 'ongkir', 'diskonNego', 'alasanDiskon'].forEach(i => $(i).value = r[i] || '');
+      ['nama', 'wa', 'event', 'ig', 'kodeMitra', 'area', 'mulai', 'selesai', 'hariOverride', 'catatanJadwal', 'alamat', 'ongkir', 'diskonNego', 'alasanDiskon'].forEach(i => $(i).value = r[i] || '');
+      cekMitraForm();
       $('pengiriman').value = r.pengiriman;
       if (r.dpPersen) $('dpPersen').value = r.dpPersen;
       if (r.spGratis !== '') $('spGratis').value = r.spGratis;
@@ -972,7 +1030,8 @@
   }
   function bacaFormat(teks) {
     const KEY = [['jenis', /^jenis/], ['nama', /^(nama|pj|penanggung)/], ['wa', /^(wa|no\.? ?wa|hp|no\.? ?hp|telp|telepon|kontak)/],
-      ['event', /^(event|acara|organisasi|kegiatan)/], ['area', /^(area|lokasi)/], ['mulai', /^(mulai|tgl mulai|tanggal mulai)/],
+      ['org', /^organisasi/], ['ig', /^(ig|instagram)/], ['kodeMitra', /^(kode mitra|kartu mitra|mitra)/],
+      ['event', /^(event|acara|kegiatan)/], ['area', /^(area|lokasi)/], ['mulai', /^(mulai|tgl mulai|tanggal mulai)/],
       ['selesai', /^(selesai|tgl selesai|tanggal selesai)/], ['tanggal', /^(tanggal|tgl|jadwal pakai)/], ['hari', /^hari/],
       ['jadwal', /^(catatan jadwal|jadwal)/], ['tambahan', /^tambahan/], ['gratis', /^unit gratis/], ['dskSp', /^diskon unit/], ['unit', /^(unit|barang|ht)/], ['earpiece', /^earpiece/], ['pengiriman', /^(pengiriman|antar|kirim)/],
       ['alamat', /^alamat/], ['ongkir', /^ongkir/], ['diskon', /^(diskon|potongan)/],
@@ -993,7 +1052,8 @@
     const catatan = [];
     const jn = (f.jenis || '').toLowerCase();
     const r = { jenis: /official/.test(jn) ? 'Official Partner' : /(support|sponsor)/.test(jn) ? 'Sponsorship' : 'Sewa',
-      nama: f.nama || '', wa: f.wa || '', event: f.event || '', area: f.area || '', alamat: f.alamat || '',
+      nama: f.nama || '', wa: f.wa || '', event: [f.event, f.org].filter(Boolean).join(' – '), area: f.area || '', alamat: f.alamat || '',
+      ig: (f.ig || '').replace(/^@/, ''), kodeMitra: ((f.kodeMitra || '').toUpperCase().match(/MTR-?[A-Z0-9]{4,6}/) || [''])[0],
       hariOverride: angka(f.hari), catatanJadwal: f.jadwal || '', ongkir: angka(f.ongkir), diskonNego: '', alasanDiskon: f.alasan || '',
       dpPersen: angka(f.dp), spGratis: f.gratis !== undefined ? angka(f.gratis) : '', spDiskon: f.dskSp !== undefined ? angka(f.dskSp) : '',
       sponsor: { jabatan: f.jabatan || '', peserta: angka(f.peserta) }, items: [], catatan: catatan };
@@ -1226,7 +1286,7 @@
 
   /* ---------- DETAIL / KELOLA ---------- */
   function pakaiInfo(no, r) {
-    DET = r.status; SP = r.sponsor; DET.no = no; BATAS = r.batasDp || null;
+    DET = r.status; SP = r.sponsor; DET.no = no; BATAS = r.batasDp || null; MITRA = r.mitra || null;
     PESAN = r.pesan ? { tanpa: r.pesan.tanpa, dengan: r.pesan.dengan } : { tanpa: '', dengan: '' }; WA = r.pesan ? r.pesan.wa : '';
   }
   function simpanDetail(no, r) {
@@ -1306,6 +1366,7 @@
         (kwt ? '<br><span class="putar" style="display:inline-block;vertical-align:-3px"></span> Membuat kuitansi…' : ''), 'ok', true);
       if (r && r.info) terapkanInfo(no, r.info);   // detail terbaru ikut terkirim bersama hasil aksi
       else { const x = await api('info', null, no); terapkanInfo(no, x); }
+      if (nama === 'prosesKembali' && MITRA && MITRA.urlStempel && !MITRA.sudahKlaim) setTimeout(bukaQrStempel, 300);   // sodorkan QR stempel
       if (kwt) {   // kuitansi dibuat di belakang, layar tidak perlu menunggu
         const teks = r.pesan;
         api(kwt === 'DP' ? 'buatKuitansiDP' : 'buatKuitansiLunas', null, no)
@@ -1342,6 +1403,8 @@
     h += '<div class="card"><h3>Dokumen</h3><div class="dok">' + (dk.join('') || '<span class="hint">Belum ada dokumen.</span>') + '</div>' +
       (d.jaminan ? '<p class="hint">Jaminan: ' + esc(d.jaminan) + '</p>' : '') + (d.notaFisik ? '<p class="hint">Nota fisik: ' + esc(d.notaFisik) + '</p>' : '') +
       (d.kondisi ? '<p class="hint">Kembali: ' + esc(d.kondisi) + '</p>' : '') + '</div>';
+
+    h += renderMitraDetail();
 
     // nomor unit yang dibawa penyewa
     if (st === 'DP Diterima' || st === 'Lunas') h += '<div class="card"><h3>Nomor unit</h3><div id="nomorIsi"><p class="hint" style="margin:0">Memuat…</p></div></div>';
@@ -1580,10 +1643,10 @@
   document.addEventListener('click', e => { const b = e.target.closest('#sumberSeg button'); if (b) pilihSumber(b.dataset.v); });
 
   /* ================= TAMPILAN BARU: navigasi, beranda, unit, pengaturan ================= */
-  const VIEWS = ['vLogin', 'vBeranda', 'vBaru', 'vDaftar', 'vDetail', 'vUnit', 'vPengaturan', 'vLaporan', 'vLainnya'];
+  const VIEWS = ['vLogin', 'vBeranda', 'vBaru', 'vDaftar', 'vDetail', 'vUnit', 'vPengaturan', 'vLaporan', 'vLainnya', 'vMitra'];
   const LEBAR = matchMedia('(min-width: 960px)');
   function setNav(id) {
-    const peta = { vBeranda: 'nBeranda', vDaftar: 'nDaftar', vDetail: 'nDaftar', vBaru: 'nBaru', vUnit: 'nUnit', vLainnya: 'nLainnya', vLaporan: 'nLainnya', vPengaturan: 'nLainnya' };
+    const peta = { vBeranda: 'nBeranda', vDaftar: 'nDaftar', vDetail: 'nDaftar', vBaru: 'nBaru', vUnit: 'nUnit', vLainnya: 'nLainnya', vLaporan: 'nLainnya', vPengaturan: 'nLainnya', vMitra: 'nLainnya' };
     ['nBeranda', 'nDaftar', 'nBaru', 'nUnit', 'nLainnya'].forEach(n => $(n).classList.toggle('on', peta[id] === n));
   }
   function tandaiPilih() {
@@ -1606,6 +1669,7 @@
     renderTindak();
     renderKalender();
     muatStatKatalog();
+    if (Date.now() - (muatPengingat.t || 0) > 600000) { muatPengingat.t = Date.now(); muatPengingat(); } else renderPengingat();
   }
   /* ---------- perlu ditindaklanjuti: batas DP hari ini & lewat batas ---------- */
   function renderTindak() {
@@ -2087,6 +2151,7 @@
       tutupLembar();
       await bukaDetail(no, true);
       pesan((r && r.pesan) || 'Pengembalian tercatat.');
+      if (MITRA && MITRA.urlStempel && !MITRA.sudahKlaim) setTimeout(bukaQrStempel, 300);
       api('daftar').then(x => { ORDERS = x; simpanLokal('init', { form: F, orders: x }); }).catch(() => {});
     } catch (e) { salah(e.message); }
     finally { btn.disabled = false; btn.innerHTML = btnTeks; }
@@ -2200,6 +2265,146 @@
     return doc;
   }
 
+  /* ---------- Mitra HTGO & acara tahunan ---------- */
+  let MITRA = null, MITRA_DATA = null;
+  const lvlBadge = (l) => l ? '<span class="lvl' + (l === 'Mitra Utama' ? ' utama' : '') + '">' + esc(l) + '</span>' : '';
+  const waLink = (wa, teks) => 'https://wa.me/' + String(wa || '').replace(/\D/g, '').replace(/^0/, '62') + '?text=' + encodeURIComponent(teks);
+
+  // Form order: kenali kartu Mitra dari No WA / kode
+  let TIMER_MITRA = 0;
+  function cekMitraForm() {
+    clearTimeout(TIMER_MITRA);
+    TIMER_MITRA = setTimeout(async () => {
+      const wa = v('wa').replace(/\D/g, ''), kode = v('kodeMitra').trim();
+      if ((wa.length < 9 && !kode) || v('jenis') !== 'Sewa') { $('mitraForm').innerHTML = ''; return; }
+      try {
+        const m = await api('cariMitra', { wa: v('wa'), kode: kode });
+        if (!m) { $('mitraForm').innerHTML = ''; return; }
+        if (!kode) $('kodeMitra').value = m.kode;
+        $('mitraForm').innerHTML = '<div class="mitra-chip"><span class="bt">★</span><span><b>Mitra HTGO · ' + esc(m.nama) + '</b><small>' + esc(m.kode) + ' · ' + m.hitung + ' stempel' +
+          (m.bonusSiap > 0 ? ' · bonus ' + m.bonusUnit + ' HT siap (tambahkan di detail order setelah disimpan)' : '') + '</small></span></div>';
+      } catch (e) { $('mitraForm').innerHTML = ''; }
+    }, 700);
+  }
+  document.addEventListener('input', e => { if (e.target && (e.target.id === 'wa' || e.target.id === 'kodeMitra')) cekMitraForm(); });
+
+  // Detail order: kartu Mitra, bonus, QR stempel
+  function renderMitraDetail() {
+    const M = MITRA; if (!M) return '';
+    const d = DET, st = d.status, terbuka = st !== 'Batal' && st !== 'Selesai';
+    if (st === 'Selesai' && M.urlStempel) {
+      return '<div class="card mitra-card"><h3>Stempel Mitra</h3>' +
+        '<p class="hint" style="margin-top:0">' + (M.sudahKlaim ? '✓ Stempel order ini sudah diambil penyewa.' : 'Sodorkan QR ini ke penyewa untuk discan, atau kirim lewat WA.') + '</p>' +
+        '<button class="btn pri" onclick="bukaQrStempel()">Tampilkan QR stempel</button>' +
+        '<div class="grid"><button class="btn sec" onclick="kirimTerima()">Kirim terima kasih</button><button class="btn sec" onclick="salinTeks(MITRA.pesanTerima, this)">Salin pesan</button></div></div>';
+    }
+    if (!terbuka) return '';
+    if (!M.kode) return '<p class="hint" style="margin:-4px 4px 12px">★ Belum Mitra. Kartu dibuat otomatis saat sewa ini selesai (minimal sewa berlaku).</p>';
+    let h = '<div class="card mitra-card"><h3>Mitra HTGO</h3><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>' + esc(M.nama) + '</b> · <span class="kode">' + esc(M.kode) + '</span></span>' + lvlBadge(M.level) + '</div>' +
+      '<div class="stempel-dot">' + Array.from({ length: M.kel }, (_, i) => { const on = i < M.hitung % M.kel;
+        return '<i class="' + (on ? 'on' : '') + '">' + (on ? '✓' : i === M.kel - 1 ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7H5v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>' : '') + '</i>'; }).join('') + '</div>' +
+      '<p class="hint" style="margin:0 0 4px">' + M.hitung + ' stempel · ' + esc(M.progres) + '</p>';
+    if (M.waBeda) h += '<div class="msg warn" style="margin:10px 0 0">Kode ini terdaftar atas nama ' + esc(M.nama) + '. Kalau ' + esc(d.nama) + ' penerusnya, pindahkan kartunya.</div>' +
+      '<button class="btn sec" onclick="aksi(\'pindahKartuMitra\', null, this)">Pindahkan kartu ke ' + esc(d.nama) + '</button>';
+    if (M.bonusBisa) h += '<button class="btn pri" onclick="aksi(\'pakaiBonusMitra\', null, this)">Tambah bonus ' + M.bonusUnit + ' HT (Rp0)</button>' +
+      '<p class="hint">Masuk ke order sebagai unit Rp0, ikut cek stok &amp; invoice dibuat ulang.</p>';
+    if (M.punyaBonus) h += '<p class="hint" style="color:var(--kuning)">★ Bonus ' + M.bonusUnit + ' HT sudah masuk order ini.</p>' +
+      (st === 'Menunggu DP' || st === 'Draft' || st === 'DP Diterima' ? '<button class="btn sec" onclick="if(confirm(\'Batalkan bonus Mitra di order ini?\')) aksi(\'lepasBonusMitra\', null, this)">Batalkan bonus</button>' : '');
+    return h + '</div>';
+  }
+  function svgQr(teks) {
+    const q = qrcode(0, 'M'); q.addData(teks); q.make();
+    const n = q.getModuleCount(), t = 2; let p = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) p += 'M' + (c + t) + ' ' + (r + t) + 'h1v1h-1z';
+    return '<svg viewBox="0 0 ' + (n + 2 * t) + ' ' + (n + 2 * t) + '" shape-rendering="crispEdges"><path d="' + p + '" fill="#1F2937"/></svg>';
+  }
+  async function bukaQrStempel() {
+    if (!MITRA || !MITRA.urlStempel) return;
+    try { await muatSkrip('stiker-lib.js'); } catch (e) { pesan(e.message, 'err'); return; }
+    bukaLembarAdm('<h4 style="text-align:center">Stempel Mitra HTGO</h4><p class="sub" style="text-align:center">Penyewa scan dengan kamera HP-nya.</p>' +
+      '<div class="qr-stempel">' + svgQr(MITRA.urlStempel) + '</div>' +
+      '<p class="hint" style="text-align:center">' + esc(DET.nama) + ' · ' + esc(DET.event || DET.no) + (MITRA.sudahKlaim ? '<br>✓ Sudah diambil' : '') + '</p>' +
+      '<button class="btn sec" onclick="kirimTerima()">Tidak bisa scan? Kirim lewat WA</button>');
+  }
+  function kirimTerima() { if (MITRA && MITRA.pesanTerima) window.open(waLink(WA || DET.wa, MITRA.pesanTerima), '_blank'); }
+
+  // Beranda: pengingat acara tahunan (DM ke IG acara)
+  let PENGINGAT = null;
+  async function muatPengingat() {
+    PENGINGAT = ambilLokal('pengingat'); renderPengingat();
+    try { PENGINGAT = await api('pengingatTahunan'); simpanLokal('pengingat', PENGINGAT); renderPengingat(); } catch (e) { /* pakai lokal */ }
+  }
+  function renderPengingat() {
+    const box = $('pengingat'); if (!box) return;
+    const L = PENGINGAT || [];
+    if (!L.length) { box.innerHTML = ''; return; }
+    const tgl = t => { const d = new Date(t + 'T00:00:00'); return d.getDate() + ' ' + NAMA_BL[d.getMonth()].slice(0, 3); };
+    box.innerHTML = '<div class="card"><h3>Acara tahunan</h3><p class="hint" style="margin-top:-4px">Sapa panitia baru sebelum mereka mencari vendor lain.</p>' + L.map((p, i) =>
+      '<div class="pg-item"><b>' + esc(p.acara) + '</b><div class="meta">Biasanya sekitar ' + tgl(p.perkiraan) + (p.lagi >= 0 ? ' · ' + p.lagi + ' hari lagi' : ' · sudah lewat') +
+      ' · tahun lalu ' + (p.unit || '-') + ' unit</div>' +
+      (p.ig ? '<div class="baris-btn"><button class="btn pri" onclick="dmPengingat(' + i + ', this)">DM @' + esc(p.ig) + '</button><button class="btn sec" onclick="lewatiPengingat(' + i + ', this)">Lewati</button></div>'
+        : '<div class="baris-btn"><input id="pgIg' + i + '" placeholder="@ig acara" autocapitalize="off" style="flex:1.4;margin:0"><button class="btn sec" onclick="simpanIgPengingat(' + i + ', this)">Simpan</button><button class="btn sec" onclick="lewatiPengingat(' + i + ', this)">Lewati</button></div>') +
+      '</div>').join('') + '</div>';
+  }
+  async function dmPengingat(i, btn) {
+    const p = PENGINGAT[i];
+    try { await navigator.clipboard.writeText(p.teks); } catch (e) { salinTeks(p.teks); }
+    window.open('https://ig.me/m/' + encodeURIComponent(p.ig), '_blank');
+    pesan('Pesan disalin. Di DM Instagram, tekan lama kolom pesan lalu Tempel.');
+    try { PENGINGAT = await api('tandaiPengingat', { kunci: p.kunci, tahun: p.tahun, acara: p.acara, no: p.no, status: 'Dikirim' }); simpanLokal('pengingat', PENGINGAT); renderPengingat(); } catch (e) { /* coba lagi nanti */ }
+  }
+  async function lewatiPengingat(i, btn) {
+    const p = PENGINGAT[i];
+    await jalan(btn, async () => { PENGINGAT = await api('tandaiPengingat', { kunci: p.kunci, tahun: p.tahun, acara: p.acara, no: p.no, status: 'Lewati' }); simpanLokal('pengingat', PENGINGAT); renderPengingat(); });
+  }
+  async function simpanIgPengingat(i, btn) {
+    const p = PENGINGAT[i], ig = v('pgIg' + i);
+    await jalan(btn, async () => { PENGINGAT = await api('simpanIgOrder', { ig: ig }, p.no); simpanLokal('pengingat', PENGINGAT); renderPengingat(); });
+  }
+
+  // Halaman Mitra
+  async function muatMitra() {
+    MITRA_DATA = ambilLokal('mitra'); if (MITRA_DATA) renderMitra();
+    try { MITRA_DATA = await api('daftarMitra'); simpanLokal('mitra', MITRA_DATA); renderMitra(); }
+    catch (e) { if (!MITRA_DATA) $('mitraIsi').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; }
+  }
+  function renderMitra(cari) {
+    const D = MITRA_DATA; if (!D) return;
+    const q = String(cari || '').toLowerCase();
+    const list = D.kartu.filter(k => !q || (k.nama + ' ' + k.kode + ' ' + k.terakhir).toLowerCase().indexOf(q) >= 0);
+    let h = '<div class="card"><h3>12 bulan terakhir</h3><div class="angka-3"><div><b>' + D.penyewa + '</b><small>penyewa</small></div><div><b>' + D.repeat + '%</b><small>sewa lagi</small></div><div><b>' + D.kartu.length + '</b><small>kartu</small></div></div>' +
+      '<p class="hint">Sewa 1×: ' + D.sebaran.satu + ' · 2×: ' + D.sebaran.dua + ' · 3× atau lebih: ' + D.sebaran.tigaLebih + '. Bonus ' + D.bonus + ' HT di setiap sewa ke-' + D.kel + ' (ubah di Pengaturan).</p>' +
+      (!D.aktif ? '<div class="msg warn">Program Mitra sedang nonaktif (Pengaturan).</div>' : '') +
+      (D.belumKartu ? '<button class="btn pri" onclick="prosesMitra(this)">Proses data lama · ' + D.belumKartu + ' penyewa belum punya kartu</button>' : '') + '</div>';
+    h += '<div class="card"><input placeholder="Cari nama, kode, atau acara" value="' + esc(cari || '') + '" oninput="renderMitra(this.value); this.focus(); this.setSelectionRange(this.value.length,this.value.length)" style="margin:0 0 6px">' +
+      (list.length ? list.map(k => '<div class="mitra-baris" onclick="bukaKartuMitra(\'' + k.kode + '\')"><div class="isi"><b>' + esc(k.nama || '-') + '</b><span>' + esc(k.kode) +
+        (k.terakhir ? ' · ' + esc(k.terakhir) : '') + (k.hangus ? ' · hangus' : '') + (k.bonusSiap ? ' · 🎁 bonus siap' : '') + '</span></div>' + lvlBadge(k.level) + '<span class="n">' + k.hitung + '</span></div>').join('')
+        : '<p class="hint">Belum ada kartu.' + (D.belumKartu ? ' Tekan "Proses data lama" untuk membuat kartu dari order sebelumnya.' : '') + '</p>') + '</div>';
+    $('mitraIsi').innerHTML = h;
+  }
+  async function prosesMitra(btn) {
+    await jalan(btn, async () => { const r = await api('prosesDataMitra'); pesan(r.pesan); delete r.pesan; MITRA_DATA = r; simpanLokal('mitra', r); renderMitra(); });
+  }
+  function bukaKartuMitra(kode) {
+    const k = MITRA_DATA.kartu.find(x => x.kode === kode); if (!k) return;
+    const teks = 'Halo Kak ' + String(k.nama || '').split(' ')[0] + ', ini kartu Mitra HTGO kakak 🙏\n' + k.url + '\n\nSebutkan kode ' + k.kode + ' kalau pesan dari nomor lain. Kartu ini boleh diwariskan ke panitia penerus.';
+    bukaLembarAdm('<h4>' + esc(k.nama || k.kode) + '</h4><p class="sub">' + esc(k.kode) + ' · ' + k.hitung + ' stempel' + (k.aktifSampai ? ' · aktif s.d. ' + esc(k.aktifSampai) : '') + (k.pewaris ? ' · ' + k.pewaris + '× diwariskan' : '') + '</p>' +
+      '<div class="grid"><button class="btn pri" onclick="window.open(waLink(\'' + k.wa + '\', ' + esc(JSON.stringify(teks)).replace(/'/g, '&#39;') + '), \'_blank\')">Kirim kartu via WA</button>' +
+      '<button class="btn sec" onclick="window.open(\'' + esc(k.url) + '\', \'_blank\')">Lihat kartu</button></div>' +
+      '<label>Nama pemegang</label><input id="mkNama" value="' + esc(k.nama) + '"><label>No WA pemegang</label><input id="mkWa" inputmode="tel" value="' + esc(k.wa) + '">' +
+      '<label><input type="checkbox" id="mkLogo"' + (k.izinLogo ? ' checked' : '') + '> Boleh tampil di "Dipercaya oleh" (katalog)</label>' +
+      '<button class="btn pri" onclick="simpanKartuMitra(\'' + k.kode + '\', this)">Simpan</button>' +
+      '<label>Gabungkan ke kartu lain (orang yang sama)</label><div class="grid"><input id="mkGabung" placeholder="MTR-…" autocapitalize="characters"><button class="btn sec" style="margin:0" onclick="gabungKartuMitra(\'' + k.kode + '\', this)">Gabungkan</button></div>');
+  }
+  async function simpanKartuMitra(kode, btn) {
+    await jalan(btn, async () => { MITRA_DATA = await api('ubahMitra', { kode: kode, nama: v('mkNama'), wa: v('mkWa'), izinLogo: $('mkLogo').checked }); simpanLokal('mitra', MITRA_DATA); tutupLembar(); renderMitra(); pesan('Kartu ' + kode + ' disimpan.'); });
+  }
+  async function gabungKartuMitra(kode, btn) {
+    const ke = v('mkGabung').trim().toUpperCase(); if (!ke) return;
+    if (!confirm('Pindahkan semua stempel ' + kode + ' ke ' + ke + '? Kartu ' + kode + ' tidak dipakai lagi.')) return;
+    await jalan(btn, async () => { MITRA_DATA = await api('gabungMitra', { dari: kode, ke: ke }); simpanLokal('mitra', MITRA_DATA); tutupLembar(); renderMitra(); pesan('Kartu digabung ke ' + ke + '.'); });
+  }
+
   /* ---------- pengaturan ---------- */
   let SET = null, SET_ASLI = '';
   async function muatPengaturan() {
@@ -2237,11 +2442,22 @@
       '<p class="hint">Lebih dari itu: "harga khusus, dikonfirmasi admin".</p></div>';
     h += '<div class="card"><h3>Aturan sewa</h3><div class="set-baris">' + inp('umum.DP_PERSEN', U.DP_PERSEN, 'DP (%)') + '<div></div>' +
       inp('umum.JAM_AMBIL', U.JAM_AMBIL, 'Jam ambil (H-1)', { teks: true, ph: '16.00' }) + inp('umum.JAM_KEMBALI', U.JAM_KEMBALI, 'Jam kembali (H+1)', { teks: true, ph: '11.00' }) + '</div></div></div>';
+    if ('MITRA_KELIPATAN' in U) {
+      const aktif = String(U.MITRA_AKTIF || 'Ya').toLowerCase() !== 'tidak';
+      h += '<div class="card"><h3>Mitra HTGO &amp; acara tahunan</h3><div class="seg" id="segMitra" style="margin-bottom:10px"><button class="' + (aktif ? 'on' : '') + '" data-v="Ya">Program aktif</button><button class="' + (aktif ? '' : 'on') + '" data-v="Tidak">Nonaktif</button></div>' +
+        '<div class="set-baris">' + inp('umum.MITRA_KELIPATAN', U.MITRA_KELIPATAN, 'Bonus tiap sewa ke-') + inp('umum.MITRA_BONUS_UNIT', U.MITRA_BONUS_UNIT, 'Bonus (HT)') +
+        inp('umum.MITRA_MIN_UNIT', U.MITRA_MIN_UNIT, 'Min. HT per sewa') + inp('umum.MITRA_MIN_RP', U.MITRA_MIN_RP, 'atau min. total (Rp)') +
+        inp('umum.MITRA_BERLAKU_BULAN', U.MITRA_BERLAKU_BULAN, 'Hangus setelah (bulan)') + inp('umum.MITRA_UTAMA', U.MITRA_UTAMA, 'Mitra Utama mulai sewa ke-') +
+        inp('umum.PENGINGAT_MINGGU', U.PENGINGAT_MINGGU, 'Pengingat acara (minggu sebelum)') + '<div></div></div>' +
+        '<label>Link ulasan Google Maps</label><input data-p="umum.ULASAN_GOOGLE" value="' + esc(U.ULASAN_GOOGLE || '') + '" placeholder="https://g.page/r/…/review">' +
+        '<p class="hint">Stempel hanya untuk order Sewa yang selesai. Link ulasan ikut di pesan terima kasih.</p></div>';
+    }
     $('pengaturanIsi').innerHTML = h;
     $('pengaturanIsi').querySelectorAll('[data-p]').forEach(el => el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => {
       aturPath(el.dataset.p, el.type === 'checkbox' ? el.checked : el.value); cekUbah();
     }));
     $('segBatas').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { pilihSeg(b); SET.umum.KATALOG_HARGA_MULTIHARI = b.dataset.v; cekUbah(); }));
+    if ($('segMitra')) $('segMitra').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { pilihSeg(b); SET.umum.MITRA_AKTIF = b.dataset.v; cekUbah(); }));
     cekUbah();
   }
   function aturPath(p, val) { const k = p.split('.'); let o = SET; for (let i = 0; i < k.length - 1; i++) o = o[k[i]]; o[k[k.length - 1]] = val; }
@@ -2255,6 +2471,7 @@
       if (beda) n++;
     });
     if (String(SET.umum.KATALOG_HARGA_MULTIHARI).toLowerCase() !== String(asli.umum ? asli.umum.KATALOG_HARGA_MULTIHARI : '').toLowerCase()) n++;
+    if ('MITRA_AKTIF' in SET.umum && String(SET.umum.MITRA_AKTIF || 'Ya').toLowerCase() !== String((asli.umum && asli.umum.MITRA_AKTIF) || 'Ya').toLowerCase()) n++;
     $('simpanTeks').textContent = n + ' perubahan belum disimpan';
     $('simpanBar').classList.toggle('on', n > 0 && !$('vPengaturan').classList.contains('hide'));
     return n;
