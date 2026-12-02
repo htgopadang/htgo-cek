@@ -306,6 +306,11 @@
   .lembar .sub { font-size: 13px; color: var(--abu); margin: 0 0 12px; }
 
   /* ---------- navigasi bawah ---------- */
+  details.lanjutan { margin-top: 12px; border-top: 1px dashed var(--garis); padding-top: 8px; }
+  details.lanjutan > summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--abu2); padding: 6px 0; list-style: none; }
+  details.lanjutan > summary::-webkit-details-marker { display: none; }
+  details.lanjutan > summary::before { content: '+ '; }
+  details.lanjutan[open] > summary::before { content: '− '; }
   nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--garis);
     display: grid; grid-template-columns: repeat(2, 1fr) 76px repeat(2, 1fr); align-items: end; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); z-index: 6; }
   nav button { border: 0; background: none; padding: 6px 2px; font-size: 11px; color: #9CA3AF; display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 700; cursor: pointer; position: relative; transition: color .25s; }
@@ -518,19 +523,21 @@
         <div><label>No. WA *</label><input id="wa" inputmode="tel"></div>
       </div>
       <label>Event / organisasi</label><input id="event">
-      <div class="grid">
-        <div><label>IG acara</label><input id="ig" placeholder="@porsenifeb" autocapitalize="off" autocomplete="off"></div>
-        <div><label>Kode Mitra</label><input id="kodeMitra" placeholder="MTR-…" autocapitalize="characters" autocomplete="off"></div>
-      </div>
+      <label>IG acara</label><input id="ig" placeholder="@porsenifeb" autocapitalize="off" autocomplete="off">
       <div id="mitraForm"></div>
-      <label>Area pemakaian</label><input id="area" placeholder="Padang">
       <div class="grid">
         <div><label>Mulai pakai *</label><input id="mulai" type="date"></div>
         <div><label>Selesai pakai *</label><input id="selesai" type="date"></div>
-        <div><label>Hari ditagih</label><input id="hariOverride" type="number" min="1" placeholder="otomatis"></div>
-        <div><label>DP (%)</label><input id="dpPersen" type="number" min="0" max="100"></div>
       </div>
-      <label>Catatan jadwal</label><input id="catatanJadwal" placeholder="contoh: 18 & 21 Nov, tidak berurutan">
+      <details id="lanjutan" class="lanjutan"><summary>Lanjutan <span class="hint" id="lanjutanIsi"></span></summary>
+        <div class="grid">
+          <div><label>Kode Mitra</label><input id="kodeMitra" placeholder="otomatis dari No. WA" autocapitalize="characters" autocomplete="off"></div>
+          <div><label>Area pemakaian</label><input id="area" placeholder="Padang"></div>
+          <div><label>Hari ditagih</label><input id="hariOverride" type="number" min="1" placeholder="otomatis"></div>
+          <div><label>DP (%)</label><input id="dpPersen" type="number" min="0" max="100"></div>
+        </div>
+        <label>Catatan jadwal</label><input id="catatanJadwal" placeholder="contoh: 18 & 21 Nov, tidak berurutan">
+      </details>
       <label>Dari mana order ini?</label>
       <div class="seg" id="sumberSeg"><button type="button" data-v="WA" class="on">WA</button><button type="button" data-v="IG">IG</button><button type="button" data-v="Katalog">Katalog</button><button type="button" data-v="Telepon">Telepon</button><button type="button" data-v="Langganan">Langganan</button></div>
     </div>
@@ -548,13 +555,13 @@
         <div><label>Ongkir (Rp)</label><input id="ongkir" type="number" min="0"></div>
       </div>
       <label>Alamat antar</label><input id="alamat">
-      <div id="boxNego">
+      <details id="boxNego" class="lanjutan"><summary>Diskon nego</summary>
         <div class="grid">
           <div><label>Diskon nego (Rp)</label><input id="diskonNego" type="number" min="0"></div>
           <div><label>Alasan</label><input id="alasanDiskon"></div>
         </div>
         <p class="hint">Diskon nego menggantikan harga paket &amp; diskon otomatis.</p>
-      </div>
+      </details>
     </div>
 
     <div class="card hide" id="boxSponsor">
@@ -689,7 +696,7 @@
   const v = id => $(id).value;
   const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const APP_VERSI = '2026-11-30g';
+  const APP_VERSI = '2026-12-02a';
   let KEY = '';
   try { KEY = localStorage.getItem('htgo_key') || ''; } catch (e) { /* mode privat */ }
   let F = null, ED = [], ORDERS = [], DET = null, SP = null, EDK = [], EDIT = null, FILTER = 'aktif', TERAKHIR = 0, CARI = { q: '', hasil: [] };
@@ -812,11 +819,19 @@
     $('jenis').value = 'Sewa'; $('pengiriman').value = 'Ambil sendiri'; pilihSumber('WA');
     $('dpPersen').value = F.dpPersen; $('spGratis').value = F.spGratis; $('spDiskon').value = F.spDiskon;
     $('items').innerHTML = ''; tambahItem();
+    $('lanjutan').open = false; $('boxNego').open = false;
     $('catatanAi').innerHTML = ''; $('hasilHitung').innerHTML = ''; $('btnSimpan').disabled = true;
     EDIT = null; $('jenis').disabled = false; $('judulBaru').textContent = 'Order baru';
     $('bannerEdit').classList.add('hide'); $('boxChat').classList.remove('hide');
     aturJenis(true);
     if (!diam) pesan('');
+  }
+  // Bagian "Lanjutan" & "Diskon nego" terbuka sendiri bila ada isinya (dari chat / saat ubah order)
+  function bukaLanjutanBilaIsi() {
+    const isi = ['area', 'hariOverride', 'catatanJadwal'].some(i => String(v(i) || '').trim() && !(i === 'area' && /^padang$/i.test(v(i).trim()))) ||
+      (v('kodeMitra').trim() && !$('mitraForm').innerHTML) || (F && String(v('dpPersen')) !== String(F.dpPersen));
+    if (isi) $('lanjutan').open = true;
+    if (String(v('diskonNego') || '').trim()) $('boxNego').open = true;
   }
   function orderBaru() {
     if (EDIT && !confirm('Batalkan perubahan order ' + EDIT + '?')) return;
@@ -941,6 +956,7 @@
       const semua = [].concat(...r.items.map(i => i.tanggal || [])).sort();
       if (semua.length) { if (!$('mulai').value) $('mulai').value = semua[0]; if (!$('selesai').value) $('selesai').value = semua[semua.length - 1]; }
       if (r.jenis !== 'Sewa' && r.benefit && r.benefit.length) { ED = r.benefit; renderEditor(); }
+      bukaLanjutanBilaIsi();
       $('catatanAi').innerHTML = judul ? '<div class="msg warn"><b>' + esc(judul) + '</b>' +
         (r.catatan && r.catatan.length ? '<br>• ' + r.catatan.map(esc).join('<br>• ') : '') + '</div>' : '';
       ubah();
@@ -1175,7 +1191,7 @@
       EDIT = r.no;
       isiForm(r, '');
       $('jenis').disabled = true;
-      $('dpPersen').value = r.dpPersen;
+      $('dpPersen').value = r.dpPersen; bukaLanjutanBilaIsi();
       if (r.jenis !== 'Sewa' && r.benefit.length) { ED = r.benefit.map(b => Object.assign({}, b)); renderEditor(); }
       $('boxChat').classList.add('hide');
       $('bannerEdit').innerHTML = '<b>Mengubah order ' + esc(r.no) + '</b> (' + esc(r.status) + ')<br>Ubah yang perlu, tekan <b>Hitung</b>, lalu <b>Simpan perubahan</b>. Nomor order tetap sama; invoice/surat dibuat ulang sebagai revisi.' +
@@ -2295,9 +2311,8 @@
     const d = DET, st = d.status, terbuka = st !== 'Batal' && st !== 'Selesai';
     if (st === 'Selesai' && M.urlStempel) {
       return '<div class="card mitra-card"><h3>Stempel Mitra</h3>' +
-        '<p class="hint" style="margin-top:0">' + (M.sudahKlaim ? '✓ Stempel order ini sudah diambil penyewa.' : 'Sodorkan QR ini ke penyewa untuk discan, atau kirim lewat WA.') + '</p>' +
-        '<button class="btn pri" onclick="bukaQrStempel()">Tampilkan QR stempel</button>' +
-        '<div class="grid"><button class="btn sec" onclick="kirimTerima()">Kirim terima kasih</button><button class="btn sec" onclick="salinTeks(MITRA.pesanTerima, this)">Salin pesan</button></div></div>';
+        '<p class="hint" style="margin-top:0">' + (M.sudahKlaim ? '✓ Stempel order ini sudah diambil penyewa.' : 'Sodorkan QR ini ke penyewa untuk discan. Link stempel juga sudah ada di pesan terima kasih (kotak WA di bawah), bersama link ulasan Google.') + '</p>' +
+        '<button class="btn pri" onclick="bukaQrStempel()">Tampilkan QR stempel</button></div>';
     }
     if (!terbuka) return '';
     if (!M.kode) return '<p class="hint" style="margin:-4px 4px 12px">★ Belum Mitra. Kartu dibuat otomatis saat sewa ini selesai (minimal sewa berlaku).</p>';
@@ -2327,7 +2342,8 @@
       '<p class="hint" style="text-align:center">' + esc(DET.nama) + ' · ' + esc(DET.event || DET.no) + (MITRA.sudahKlaim ? '<br>✓ Sudah diambil' : '') + '</p>' +
       '<button class="btn sec" onclick="kirimTerima()">Tidak bisa scan? Kirim lewat WA</button>');
   }
-  function kirimTerima() { if (MITRA && MITRA.pesanTerima) window.open(waLink(WA || DET.wa, MITRA.pesanTerima), '_blank'); }
+  // Satu pesan terima kasih untuk semua (kuitansi + stempel + ulasan): pakai pesan di kotak WA detail order
+  function kirimTerima() { const t = PESAN.dengan || (MITRA && MITRA.pesanTerima); if (t) window.open(waLink(WA || DET.wa, t), '_blank'); }
 
   // Beranda: pengingat acara tahunan (DM ke IG acara)
   let PENGINGAT = null;
