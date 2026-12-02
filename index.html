@@ -269,7 +269,7 @@
     const utama = h.level === 'Mitra Utama';
     let html = '';
     if (baru) html += '<div class="toast-stempel masuk"><b>Stempel didapat!</b><span>' + esc(h.acara || 'Terima kasih sudah sewa') + '</span></div>';
-    else if (h.sudah) html += '<div class="toast-stempel masuk"><span>Stempel order ini sudah tercatat di kartu kakak.</span></div>';
+    else if (h.sudah) html += '<div class="toast-stempel masuk"><span>Stempel pesanan ini sudah tercatat di kartu kakak.</span></div>';
     html += '<div class="kartu masuk' + (utama ? ' utama' : '') + '"><div class="k-atas"><span class="k-logo">HTG<i>O</i><small>Mitra</small></span>' + (h.level ? '<span class="k-lvl">' + esc(h.level) + '</span>' : '') + '</div>' +
       '<p class="k-label">Pemegang kartu</p><p class="k-nama">' + esc(h.nama) + '</p>' +
       (h.pewaris && h.pewaris.length ? '<p class="k-pewaris">Diwariskan dari ' + h.pewaris.map(esc).join(', ') + '</p>' : '') +
