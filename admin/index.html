@@ -109,7 +109,7 @@
   .tile.k { background: var(--kuning); } .tile.k small { color: var(--emas); }
   .tile.n { background: var(--navy); color: #fff; } .tile.n small { color: #9CA3AF; } .tile.n b { color: var(--kuning); }
   .tile.p b { font-size: 18px; margin-top: 6px; }
-  .aksi-cepat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .aksi-cepat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
   .aksi-cepat button { background: #fff; border: 0; border-radius: 16px; padding: 12px 6px; box-shadow: var(--bayang); display: flex; flex-direction: column; align-items: center; gap: 6px;
     font-size: 12px; font-weight: 700; color: var(--navy2); cursor: pointer; transition: transform .15s var(--pegas); }
   .aksi-cepat button:active { transform: scale(.95); }
@@ -306,6 +306,12 @@
   .lembar .sub { font-size: 13px; color: var(--abu); margin: 0 0 12px; }
 
   /* ---------- navigasi bawah ---------- */
+  .kal-hari .agenda-hari .ben { border-left: 3px solid var(--kuning); background: #fff; box-shadow: inset 0 0 0 1px var(--garis2); margin-bottom: 8px; }
+  .card.langkah-card { border-top: 4px solid var(--kuning); }
+  .card.langkah-card .langkah-lbl { font-size: 11.5px; font-weight: 800; color: var(--abu); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 6px; }
+  details.wa-lain { margin-top: 4px; }
+  details.wa-lain > summary { cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--abu2); padding: 8px 0; text-align: center; }
+  details.wa-lain > summary::-webkit-details-marker { display: none; }
   details.lanjutan { margin-top: 12px; border-top: 1px dashed var(--garis); padding-top: 8px; }
   details.lanjutan > summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--abu2); padding: 6px 0; list-style: none; }
   details.lanjutan > summary::-webkit-details-marker { display: none; }
@@ -477,17 +483,11 @@
   <div id="vBeranda" class="hide">
     <div class="salam-adm"><small id="tglHariIni"></small><h1 id="salamTeks">Halo</h1></div>
     <div id="ringkas" class="ringkas"></div>
-    <div id="tindak"></div>
     <div id="pengingat"></div>
     <div class="aksi-cepat">
       <button onclick="orderBaru(); setTimeout(() => $('chat').focus(), 300)"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.2 7.9L3 21l1.1-4.6A9 9 0 1 1 21 12z"/></svg></span>Tempel chat</button>
       <button onclick="scanKembali()"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></span>Unit kembali</button>
       <button onclick="scanCekUnit()"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></span>Cek unit</button>
-      <button onclick="buka('vLaporan')"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Laporan</button>
-    </div>
-    <div class="dua-kol">
-      <div id="agenda"></div>
-      <div id="statKatalog"></div>
     </div>
     <div class="card kal" id="kalender"></div>
   </div>
@@ -498,15 +498,10 @@
     <p class="sub-hal">Tempel chat WA, cek hasilnya, lalu simpan.</p>
     <div id="bannerEdit" class="msg warn hide"></div>
     <div class="card" id="boxChat">
-      <h3>Tempel chat WA / format cepat</h3>
+      <h3>Tempel chat WA</h3>
       <textarea id="chat" placeholder="Tempel chat WhatsApp, atau pesan dari katalog online (Unit: …, Tanggal: …)"></textarea>
       <button class="btn ai" id="btnAi" onclick="bacaChat(this)">Baca &amp; isi form</button>
-      <p class="hint">Pesan dari katalog dan format cepat terbaca dalam 1 detik tanpa AI. Chat biasa dibaca AI (beberapa detik). Cek dulu sebelum menyimpan.</p>
-      <details><summary>Format cepat</summary>
-        <p class="hint">Salin perintah di bawah, tempel ke ChatGPT / Claude bersama chat penyewa, lalu tempel hasilnya ke kotak di atas. Bisa juga ketik sendiri formatnya.</p>
-        <button class="btn sec" type="button" onclick="salinFormat(true)">Salin perintah untuk ChatGPT / Claude</button>
-        <button class="btn sec" type="button" onclick="salinFormat(false)">Salin format kosong</button>
-      </details>
+      <p class="hint">Pesan dari katalog terbaca dalam 1 detik. Chat biasa dibaca AI (beberapa detik). Cek dulu sebelum menyimpan.</p>
     </div>
     <div id="catatanAi"></div>
 
@@ -624,6 +619,7 @@
   <div id="vLaporan" class="hide">
     <div class="judul-hal">Laporan</div>
     <p class="sub-hal">Ringkasan kinerja per bulan, kuartal, atau tahun.</p>
+    <div id="statKatalog"></div>
     <div class="card">
       <div class="grid">
         <div><label style="margin-top:0">Periode</label><select id="lJenis" onchange="aturPeriode()"><option value="bulan">Bulanan</option><option value="kuartal">Kuartalan</option><option value="tahun">Tahunan</option></select></div>
@@ -696,7 +692,7 @@
   const v = id => $(id).value;
   const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const APP_VERSI = '2026-12-02a';
+  const APP_VERSI = '2026-12-02b';
   let KEY = '';
   try { KEY = localStorage.getItem('htgo_key') || ''; } catch (e) { /* mode privat */ }
   let F = null, ED = [], ORDERS = [], DET = null, SP = null, EDK = [], EDIT = null, FILTER = 'aktif', TERAKHIR = 0, CARI = { q: '', hasil: [] };
@@ -804,6 +800,7 @@
     tampilkan(id); pesan(''); setNav(id);
     if (id === 'vDaftar') renderDaftar();
     if (id === 'vBeranda') renderBeranda();
+    if (id === 'vLaporan') muatStatKatalog();
     if (id === 'vUnit') muatAset();
     if (id === 'vMitra') muatMitra();
     if (id === 'vLainnya') siapkanMitra();   // disiapkan di belakang layar, jadi halaman Mitra langsung tampil
@@ -961,26 +958,6 @@
         (r.catatan && r.catatan.length ? '<br>• ' + r.catatan.map(esc).join('<br>• ') : '') + '</div>' : '';
       ubah();
       if (judul) $('catatanAi').scrollIntoView({ behavior: 'smooth' });
-  }
-
-  /* ---------- FORMAT CEPAT (dibaca langsung di HP, tanpa AI) ---------- */
-  function teksFormat() {
-    return 'Jenis: Sewa\nNama: \nWA: \nEvent: \nArea: Padang\nTanggal: \nUnit: \nPengiriman: Ambil sendiri\nAlamat: \nOngkir: \nDiskon: \nDP: ' + F.dpPersen;
-  }
-  function salinFormat(prompt) {
-    const unit = F.units.map(u => u.kode + ' = ' + u.nama).join('; ');
-    const t = prompt
-      ? 'Ubah chat WhatsApp penyewa HT di bawah menjadi PERSIS format berikut. Isi hanya dari chat; kosongkan jika tidak ada. Balas hanya formatnya, tanpa penjelasan.\n' +
-        '- Jenis: Sewa / Supporting Partner / Official Partner\n- Tanggal: contoh "18-20 Nov 2026" (berurutan) atau "18 & 21 Nov 2026" (tidak berurutan)\n' +
-        '- Unit: pakai kode, contoh "10 WLN, 2 TOA". Tulis "tanpa earpiece" jika tidak pakai earpiece. Kode unit: ' + unit + '\n' +
-        '- Jika jumlah unit berbeda per tanggal (beberapa sesi), kosongkan "Tanggal" dan tulis Unit per baris:\n  Unit:\n  - Opening (16 Nov 2026): 10 WLN\n  - Futsal (21, 22, 28, 29 Nov & 6 Des 2026): 5 WLN\n' +
-        '- Pakai kesepakatan TERAKHIR di chat (koreksi menggantikan info sebelumnya).\n' +
-        '- Pengiriman: Ambil sendiri / Diantar. Ongkir & Diskon dalam rupiah, alasan diskon di dalam kurung.\n' +
-        '- Untuk sponsor tambahkan baris: Unit gratis, Diskon unit lain (%), Jabatan, Peserta.\n\n' + teksFormat() + '\n\nCHAT:\n'
-      : teksFormat();
-    salinTeks(t);
-    if (!prompt && !v('chat').trim()) $('chat').value = teksFormat();
-    pesan(prompt ? 'Perintah disalin. Tempel di ChatGPT / Claude, lalu tempel chat penyewa di bawahnya.' : 'Format disalin.');
   }
 
   const BLN = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, aug: 8, ags: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
@@ -1296,7 +1273,7 @@
       tile('', 'Unit sedang keluar', keluar.length, 'lunas') + tile('p', 'Belum dibayar', rp(piutang), 'aktif');
   }
   function labelStatus(st, jenis) {
-    if (jenis === 'Official Partner') return ({ 'Menunggu DP': 'Menunggu serah terima', 'Draft': 'Menunggu serah terima', 'Lunas': 'Unit diserahkan' }[st] || st);
+    if (jenis === 'Official Partner') return ({ 'Menunggu DP': 'Menunggu diambil', 'Draft': 'Menunggu diambil', 'Lunas': 'Unit diambil' }[st] || st);
     return st;
   }
   function badge(st, jenis) { return '<span class="badge b-' + String(st).split(' ')[0] + '">' + esc(labelStatus(st, jenis)) + '</span>'; }
@@ -1384,21 +1361,27 @@
       if (r && r.info) terapkanInfo(no, r.info);   // detail terbaru ikut terkirim bersama hasil aksi
       else { const x = await api('info', null, no); terapkanInfo(no, x); }
       if (nama === 'prosesKembali' && MITRA && MITRA.urlStempel && !MITRA.sudahKlaim) setTimeout(bukaQrStempel, 300);   // sodorkan QR stempel
+      if (LANGKAH[nama] && !kwt) tawarkanKirim(r.pesan);
       if (kwt) {   // kuitansi dibuat di belakang, layar tidak perlu menunggu
         const teks = r.pesan;
         api(kwt === 'DP' ? 'buatKuitansiDP' : 'buatKuitansiLunas', null, no)
-          .then(k => { pesan(esc(teks) + '<br>' + dokLink(k.nama, k.url), 'ok', true); if (k.info) terapkanInfo(no, k.info); })
+          .then(k => { if (k.info) terapkanInfo(no, k.info); tawarkanKirim(teks); })
           .catch(e => pesan(esc(teks) + '<br>Kuitansi gagal dibuat: ' + esc(e.message) + '. Tekan "Buat kuitansi" di bagian Dokumen.', 'warn', true));
       }
       api('daftar').then(o => { ORDERS = o; simpanLokal('init', { form: F, orders: o }); }).catch(() => {});
     });
   }
 
+  // Setelah DP / lunas / unit diambil / unit kembali dicatat: pesan tahap berikutnya langsung siap dikirim
+  const LANGKAH = { prosesDP: 1, prosesLunas: 1, prosesSerahTerima: 1, prosesKembali: 1 };
+  function tawarkanKirim(teks) {
+    pesan(esc(teks || 'Tersimpan.') + '<br><button class="btn pri" style="margin:10px 0 0" onclick="kirimWa(true)">Kirim pesan ke penyewa</button>', 'ok', true);
+  }
   function renderDetail() {
     const d = DET, gr = d.gratis, st = d.status, belum = st === 'Menunggu DP' || st === 'Draft';
     let h = '<button class="kembali" onclick="buka(\'vDaftar\')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Daftar order</button>';
     const tahap = st === 'Batal' ? -1 : { 'Draft': 1, 'Menunggu DP': 1, 'DP Diterima': 2, 'Lunas': 3, 'Selesai': 4 }[st] || 1;
-    const lbl = gr ? ['Surat', 'Disepakati', 'Unit diserahkan', 'Kembali'] : ['Invoice', 'DP', 'Lunas & ambil', 'Kembali'];
+    const lbl = gr ? ['Surat', 'Disepakati', 'Unit diambil', 'Kembali'] : ['Invoice', 'DP', 'Lunas & ambil', 'Kembali'];
     h += '<div class="kepala"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><span class="nomor">' + esc(DET.no) + '</span>' + badge(st, gr ? 'Official Partner' : '') + '</div>' +
       '<h2>' + esc(d.nama) + '</h2><div class="ev">' + esc(d.event || '—') + '</div>' +
       (tahap > 0 ? '<div class="langkah">' + lbl.map((t, i) => '<div class="' + (i < tahap ? 'on' : '') + '">' + t + '</div>').join('') + '</div>' : '') +
@@ -1406,11 +1389,31 @@
       (gr ? '' : '<tr><td>Total</td><td>' + rp(d.total) + '</td></tr><tr><td>Sudah dibayar</td><td>' + rp(d.dpBayar + d.lunasBayar) + '</td></tr><tr class="tot"><td>Sisa</td><td>' + rp(d.sisa) + '</td></tr>') +
       '</table></div>';
 
+    // langkah berikutnya: pembayaran / ambil / kembali
+    if (belum || st === 'DP Diterima') {
+      h += '<div class="card langkah-card"><div class="langkah-lbl">Langkah berikutnya</div><h3>' + (gr ? 'Unit diambil' : st === 'DP Diterima' ? 'Pelunasan (saat unit diambil)' : 'Catat pembayaran') + '</h3>';
+      if (!gr && belum) h += '<label style="display:inline"><input type="radio" name="jb" value="DP" checked onchange="aturBayar()"> DP</label> &nbsp; <label style="display:inline"><input type="radio" name="jb" value="L" onchange="aturBayar()"> Lunas</label>';
+      h += '<div class="grid"><div><label>Tanggal</label><input id="b_tgl" type="date" value="' + d.hariIni + '"></div>' +
+        (gr ? '' : '<div><label>Nominal (Rp)</label><input id="b_nom" type="number"></div>') + '</div>' +
+        (gr ? '' : '<label>Metode</label><select id="b_met">' + d.metode.map(m => '<option>' + esc(m) + '</option>').join('') + '</select>') +
+        '<div id="b_lunas"><label>Jaminan</label><select id="b_jam"><option value="">Pilih…</option><option>KTP</option><option>SIM</option><option>KTM</option><option>Identitas lain</option></select>' +
+        (gr ? '' : '<label><input id="b_nota" type="checkbox"> Penyewa juga diberi nota fisik</label>') + '</div>' +
+        (d.sponsor && !d.followersOk ? '<div id="b_folBox"><div class="msg warn" style="margin:10px 0 0">Target followers belum dicentang terpenuhi.</div><label><input id="b_fol" type="checkbox"> Tetap lanjutkan</label></div>' : '') +
+        '<button class="btn pri" onclick="simpanBayar(this)">Simpan</button></div>';
+    }
+    if (st === 'Lunas') {
+      h += '<div class="card langkah-card"><div class="langkah-lbl">Langkah berikutnya</div><h3>Unit kembali</h3><p class="hint">Batas: ' + esc(d.batasKembali) + '</p>' +
+        '<label>Tanggal kembali</label><input id="k_tgl" type="date" value="' + d.hariIni + '">' +
+        '<label><input id="k_baik" type="checkbox" checked onchange="$(\'k_box\').classList.toggle(\'hide\', this.checked)"> Lengkap & kondisi baik</label>' +
+        '<div id="k_box" class="hide"><label>Catatan masalah</label><input id="k_cat"></div>' +
+        '<button class="btn pri" onclick="aksi(\'prosesKembali\', {tanggal: v(\'k_tgl\'), kondisi: $(\'k_baik\').checked ? \'Baik semua\' : \'Ada masalah\', lengkap: true, catatan: $(\'k_baik\').checked ? \'\' : v(\'k_cat\')}, this)">Simpan</button></div>';
+    }
+
     // dokumen
     let dk = [];
     if (!gr) {
       if (d.linkInvoice) dk.push(dokLink('Invoice', d.linkInvoice));
-      dk.push('<span class="dok"><a href="#" onclick="aksi(\'buatInvoice\', null, null); return false;">' + (d.linkInvoice ? 'Buat ulang invoice' : 'Buat invoice') + '</a></span>');
+      if (!d.linkInvoice) dk.push('<span class="dok"><a href="#" onclick="aksi(\'buatInvoice\', null, null); return false;">Buat invoice</a></span>');
       if (d.linkKwtDp) dk.push(dokLink('Kuitansi DP', d.linkKwtDp)); else if (d.adaDp) dk.push('<span class="dok"><a href="#" onclick="aksi(\'buatKuitansiDP\', null, null); return false;">Buat kuitansi DP</a></span>');
       if (!d.linkKwtL && !gr && (st === 'Lunas' || st === 'Selesai')) dk.push('<span class="dok"><a href="#" onclick="aksi(\'buatKuitansiLunas\', null, null); return false;">Buat kuitansi lunas</a></span>');
       if (d.linkKwtL) dk.push(dokLink('Kuitansi lunas', d.linkKwtL));
@@ -1433,42 +1436,18 @@
         '<div class="batas-isi"><span class="bt-ikon">' + (B.lewat ? '!' : '🔒') + '</span><div><b>' + esc(B.teks) + '</b><span>' +
         (B.lewat ? 'Sudah lewat · unit tidak dikunci lagi' : B.hariIni ? 'Hari ini · unit dikunci sampai pukul 21.00' : 'Unit dikunci sampai batas ini') +
         (B.bayarPenuh ? ' · acara dekat, bayar penuh' : '') + '</span></div></div>' +
-        '<div class="grid" style="margin-top:6px"><button class="btn ai" onclick="kirimPengingat()">' + (B.lewat ? 'Kirim kabar via WA' : 'Kirim pengingat via WA') + '</button>' +
-        '<button class="btn sec" onclick="salinTeks(BATAS.pengingat, this)">Salin pesan</button></div>' +
+        '<button class="btn ai" style="margin-top:6px" onclick="kirimPengingat()">' + (B.lewat ? 'Kirim kabar via WA' : 'Kirim pengingat via WA') + '</button>' +
         (B.lewat ? '<button class="btn pri" onclick="aksi(\'perpanjangDP\', null, this)">Perpanjang 1 hari (kunci lagi)</button>' : '') +
         '<p class="hint">' + (B.lewat ? 'Kalau penyewa tetap bayar, unit otomatis dikunci lagi (stok dicek dulu).' : 'Pesan ramah, tidak memaksa. Bisa diedit di WhatsApp sebelum dikirim.') + '</p></div>';
-    }
-
-    // langkah pembayaran / serah terima
-    if (belum || st === 'DP Diterima') {
-      h += '<div class="card"><h3>' + (gr ? 'Serah terima unit' : st === 'DP Diterima' ? 'Pelunasan (saat unit diambil)' : 'Catat pembayaran') + '</h3>';
-      if (!gr && belum) h += '<label style="display:inline"><input type="radio" name="jb" value="DP" checked onchange="aturBayar()"> DP</label> &nbsp; <label style="display:inline"><input type="radio" name="jb" value="L" onchange="aturBayar()"> Lunas</label>';
-      h += '<div class="grid"><div><label>Tanggal</label><input id="b_tgl" type="date" value="' + d.hariIni + '"></div>' +
-        (gr ? '' : '<div><label>Nominal (Rp)</label><input id="b_nom" type="number"></div>') + '</div>' +
-        (gr ? '' : '<label>Metode</label><select id="b_met">' + d.metode.map(m => '<option>' + esc(m) + '</option>').join('') + '</select>') +
-        '<div id="b_lunas"><label>Jaminan</label><select id="b_jam"><option value="">Pilih…</option><option>KTP</option><option>SIM</option><option>KTM</option><option>Identitas lain</option></select>' +
-        (gr ? '' : '<label><input id="b_nota" type="checkbox"> Penyewa juga diberi nota fisik</label>') + '</div>' +
-        (d.sponsor && !d.followersOk ? '<div id="b_folBox"><div class="msg warn" style="margin:10px 0 0">Target followers belum dicentang terpenuhi.</div><label><input id="b_fol" type="checkbox"> Tetap lanjutkan</label></div>' : '') +
-        '<button class="btn pri" onclick="simpanBayar(this)">Simpan</button></div>';
-    }
-    if (st === 'Lunas') {
-      h += '<div class="card"><h3>Unit dikembalikan</h3><p class="hint">Batas: ' + esc(d.batasKembali) + '</p>' +
-        '<label>Tanggal kembali</label><input id="k_tgl" type="date" value="' + d.hariIni + '">' +
-        '<label><input id="k_baik" type="checkbox" checked onchange="$(\'k_box\').classList.toggle(\'hide\', this.checked)"> Lengkap & kondisi baik</label>' +
-        '<div id="k_box" class="hide"><label>Catatan masalah</label><input id="k_cat"></div>' +
-        '<button class="btn pri" onclick="aksi(\'prosesKembali\', {tanggal: v(\'k_tgl\'), kondisi: $(\'k_baik\').checked ? \'Baik semua\' : \'Ada masalah\', lengkap: true, catatan: $(\'k_baik\').checked ? \'\' : v(\'k_cat\')}, this)">Simpan</button></div>';
-    }
-    if (!gr && (st === 'Lunas' || st === 'Selesai') && !d.notaFisik) {
-      h += '<button class="btn sec" onclick="aksi(\'catatNotaFisik\', null, this)">Catat nota fisik diberikan</button>';
     }
 
     // pesan WA
     h += '<div class="card"><h3>Kirim ke penyewa</h3>' +
       '<label style="margin-top:0"><input type="checkbox" id="pakaiLink" onchange="gantiVersi()"> Sertakan link PDF di pesan (langsung ke nomor penyewa)</label>' +
       '<textarea id="waTeks" style="min-height:200px">Menyiapkan pesan…</textarea>' +
-      '<button class="btn sec" onclick="salinPesan()">Salin pesan</button>' +
-      '<div class="grid"><button class="btn pri" onclick="kirimWa(true)">Kirim teks via WA Bisnis</button>' +
-      '<button class="btn sec" onclick="kirimWa(false)">Kirim teks via WA biasa</button></div>' +
+      '<button class="btn pri" id="btnKirimWa" onclick="kirimWa(true)">Kirim ke WA</button>' +
+      '<details class="wa-lain"><summary>⋯ Pilihan lain</summary><div class="grid"><button class="btn sec" onclick="kirimWa(false)">Kirim via WA biasa</button>' +
+      '<button class="btn sec" onclick="salinPesan()">Salin pesan</button></div></details>' +
       '<p class="hint">Saat menekan <b>Kirim PDF</b>, pesan ini otomatis disalin. Di WhatsApp, tekan lama kolom keterangan lalu <b>Tempel</b>.</p></div>';
 
     // sponsorship
@@ -1578,15 +1557,15 @@
   async function muatAgenda() {
     try { const ag = await api('agenda'); simpanLokal('agenda', ag); renderAgenda(ag); } catch (e) { /* abaikan */ }
   }
-  function renderAgenda(ag) {
-    const n = ag.reduce((a, b) => a + b.isi.length, 0);
-    $('agenda').innerHTML = ag.length ? '<details class="card agenda" open><summary style="list-style:none;padding:0"><h3 style="margin:0">Agenda hari ini · ' + n + '</h3></summary>' +
-      ag.map(b => '<div class="kat">' + esc(b.judul) + ' (' + b.isi.length + ')</div>' +
-        b.isi.map(x => { const no = noAgenda(x);
-          return '<a class="ben agi" href="#"' + (no ? ' onclick="bukaDetail(\'' + no + '\'); return false;"' : '') + '><div class="agi-isi"><b>' + esc(x.judul) + '</b>' +
-          (x.status ? ' <span class="badge ' + (x.penting ? 'b-Batal' : 'b-Menunggu') + '">' + esc(x.status) + '</span>' : '') + '<br>' +
-          x.baris.map(esc).join('<br>') + '<div class="hint nomor">' + esc(x.ref) + '</div></div>' +
-          (no ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>' : '') + '</a>'; }).join('')).join('') + '</details>' : '';
+  let AGENDA = [];
+  function renderAgenda(ag) { AGENDA = ag || []; renderKalender(); }
+  function htmlAgenda() {
+    return AGENDA.filter(b => b.isi.length).map(b => '<div class="kel">' + esc(b.judul) + ' · ' + b.isi.length + '</div>' +
+      b.isi.map(x => { const no = noAgenda(x);
+        return '<a class="ben agi" href="#"' + (no ? ' onclick="bukaDetail(\'' + no + '\'); return false;"' : '') + '><div class="agi-isi"><b>' + esc(x.judul) + '</b>' +
+        (x.status ? ' <span class="badge ' + (x.penting ? 'b-Batal' : 'b-Menunggu') + '">' + esc(x.status) + '</span>' : '') + '<br>' +
+        x.baris.map(esc).join('<br>') + '<div class="hint nomor">' + esc(x.ref) + '</div></div>' +
+        (no ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>' : '') + '</a>'; }).join('')).join('');
   }
 
   function aturPeriode(awal) {
@@ -1623,8 +1602,8 @@
         '<p class="hint">Invoice yang belum DP dan order batal tidak dihitung sebagai order.</p>' +
         (r.perSumber && r.perSumber.length ? '<h3 style="margin-top:14px">Sumber order</h3><table>' + r.perSumber.map(x => '<tr><td>' + esc(x.sumber) + ' · ' + x.order + ' order</td><td>' + rp(x.nilai) + '</td></tr>').join('') + '</table>' : '') +
         (r.insight.length ? '<ul style="padding-left:18px;font-size:13px;margin:10px 0 0">' + r.insight.map(x => '<li style="margin-bottom:4px">' + esc(x) + '</li>').join('') + '</ul>' : '') +
-        '<button class="btn pri" onclick="pdfLaporan(this, false)">Buat PDF laporan lengkap</button>' +
-        '<button class="btn sec" onclick="pdfLaporan(this, true)">Buat & kirim PDF ke Telegram</button><div id="lapPdf"></div></div>';
+        '<label><input type="checkbox" id="lapTg"> Kirim juga ke Telegram</label>' +
+        '<button class="btn pri" onclick="pdfLaporan(this, $(\'lapTg\').checked)">Buat PDF laporan lengkap</button><div id="lapPdf"></div></div>';
     });
   }
   async function pdfLaporan(btn, tg) {
@@ -1683,25 +1662,9 @@
     $('salamTeks').textContent = j < 11 ? 'Selamat pagi' : j < 15 ? 'Selamat siang' : j < 18 ? 'Selamat sore' : 'Selamat malam';
     $('tglHariIni').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     renderRingkas();
-    renderTindak();
     renderKalender();
-    muatStatKatalog();
     if (Date.now() - (muatPengingat.t || 0) > 600000) { muatPengingat.t = Date.now(); muatPengingat(); } else renderPengingat();
   }
-  /* ---------- perlu ditindaklanjuti: batas DP hari ini & lewat batas ---------- */
-  function renderTindak() {
-    const box = $('tindak'); if (!box) return;
-    const now = new Date(), h0 = iso(now.getFullYear(), now.getMonth() + 1, now.getDate());
-    const tunggu = ORDERS.filter(o => (o.status === 'Menunggu DP' || o.status === 'Draft') && o.jenis !== 'Official Partner');
-    const hariIni = tunggu.filter(o => !o.lewatDp && o.batasDp === h0), lewat = tunggu.filter(o => o.lewatDp);
-    if (!hariIni.length && !lewat.length) { box.innerHTML = ''; return; }
-    const baris = (o, ket) => '<div class="mini-order" onclick="bukaDetail(\'' + o.no + '\')"><span class="isi"><b>' + esc(o.nama) + '</b><span>' + esc(o.event || o.no) + ' · ' + ket + '</span></span>' +
-      '<span class="rp">' + rp(o.total) + '</span></div>';
-    box.innerHTML = '<div class="card tindak"><h3>Perlu ditindaklanjuti</h3>' +
-      (hariIni.length ? '<div class="kel-t">Batas DP hari ini, 21.00 · ' + hariIni.length + '</div>' + hariIni.map(o => baris(o, 'kirim pengingat')).join('') : '') +
-      (lewat.length ? '<div class="kel-t merah">Lewat batas · unit tidak dikunci · ' + lewat.length + '</div>' + lewat.map(o => baris(o, 'perpanjang atau batalkan')).join('') : '') + '</div>';
-  }
-
   /* ---------- kalender order ---------- */
   const NAMA_BL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   const isoD = d => iso(d.getFullYear(), d.getMonth() + 1, d.getDate());
@@ -1750,8 +1713,10 @@
       '<div class="kal-grid' + (arah ? ' ganti' : '') + '">' + ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(n => '<div class="kal-nh">' + n + '</div>').join('') + sel + '</div>' +
       '<div class="kal-leg"><span><i style="background:#FCD34D"></i>Menunggu DP</span><span><i style="background:#93C5FD"></i>DP</span><span><i style="background:#86EFAC"></i>Lunas</span><span><i style="background:#D1D5DB"></i>Selesai</span>' +
       '<span><i class="bul" style="background:#F59E0B"></i>Ambil (H-1)</span><span><i class="bul" style="background:#8B5CF6"></i>Kembali (H+1)</span></div>' +
-      '<div class="kal-hari"><h4>' + dp.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }) + '</h4>' +
-      (x.pakai.length || x.ambil.length || x.kembali.length ? kel('Ambil unit', x.ambil) + kel('Dipakai', x.pakai) + kel('Kembali', x.kembali)
+      '<div class="kal-hari"><h4>' + (KAL.pilih === hariIni ? 'Hari ini · ' : '') + dp.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }) + '</h4>' +
+      (KAL.pilih === hariIni && AGENDA.some(b => b.isi.length)
+        ? '<div class="agenda-hari">' + htmlAgenda() + '</div>' + kel('Sedang dipakai', x.pakai)
+        : x.pakai.length || x.ambil.length || x.kembali.length ? kel('Ambil unit', x.ambil) + kel('Dipakai', x.pakai) + kel('Kembali', x.kembali)
         : '<p class="hint" style="margin:0">Tidak ada jadwal di tanggal ini.</p>') + '</div>';
     box.querySelectorAll('.kal-h').forEach(b => b.addEventListener('click', () => {
       KAL.pilih = b.dataset.t;
@@ -2527,7 +2492,7 @@
       await segarkan(true);
       if (!$('vUnit').classList.contains('hide')) await muatAset();
       if (!$('vPengaturan').classList.contains('hide')) await muatPengaturan();
-      if (!$('vBeranda').classList.contains('hide')) muatStatKatalog(true);
+      if (!$('vLaporan').classList.contains('hide')) muatStatKatalog(true);
     } finally { b.classList.remove('putar-saat'); }
   }
   LEBAR.addEventListener('change', () => { const v0 = VIEWS.find(x => !$(x).classList.contains('hide')); if (v0) tampilkan(v0); });
