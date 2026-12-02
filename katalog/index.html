@@ -372,6 +372,11 @@
   .ts blockquote { margin: 0; font-size: 14px; color: var(--navy2); line-height: 1.55; flex: 1; }
   .ts figcaption { margin-top: 12px; font-size: 12px; color: var(--abu); }
   .ts figcaption b { display: block; color: var(--navy2); font-size: 13px; }
+  .ulasan-g { display: flex; align-items: center; gap: 12px; margin: 0; background: #fff; border-radius: var(--r); box-shadow: var(--bayang); padding: 14px 16px; color: var(--navy2); text-decoration: none; font-size: 14px; }
+  .ulasan-g .bintang { color: #F5B301; font-size: 18px; letter-spacing: 1px; flex: none; }
+  .ulasan-g span { flex: 1; } .ulasan-g b { display: block; font-size: 15px; }
+  .ulasan-g svg { width: 18px; height: 18px; flex: none; color: var(--abu); }
+  #daftarTesti:empty { display: none; } #daftarTesti:not(:empty) + .ulasan-g { margin-top: 12px; }
 
   /* syarat & ketentuan */
   .sk-kepala { padding: 28px 18px 4px; }
@@ -520,8 +525,9 @@
   </section>
 
   <section id="testi" class="muncul" hidden>
-    <div class="jd"><div><h2>Kata panitia</h2><p>Dari event yang pernah pakai HTGO.</p></div></div>
+    <div class="jd"><div><h2 id="testiJudul">Kata panitia</h2><p id="testiSub">Dari event yang pernah pakai HTGO.</p></div></div>
     <div class="rel" id="daftarTesti"></div>
+    <a class="ulasan-g" id="lihatUlasan" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=HTGO%20Padang"><span class="bintang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="width:22px;height:22px;color:#F5B301"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg></span><span><b>Lihat ulasan di Google</b>Ulasan asli dari penyewa HTGO</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
   </section>
 
   <section id="cara" class="muncul">
@@ -822,7 +828,9 @@
   /* ================= testimoni (dari sheet Testimoni) ================= */
   function tampilTesti() {
     const T = D.testimoni || [];
-    $('testi').hidden = !T.length;
+    $('testi').hidden = false;   // tanpa testimoni: cukup tombol ulasan Google
+    if (D.ulasan) $('lihatUlasan').href = D.ulasan;
+    if (!T.length) { $('testiJudul').textContent = 'Ulasan penyewa'; $('testiSub').textContent = 'Langsung dari Google Maps.'; }
     $('daftarTesti').innerHTML = T.map(t => '<figure class="ts">' + (t.foto ? '<img src="' + esc(t.foto) + '" alt="" loading="lazy">' : '') +
       '<blockquote>“' + esc(t.teks) + '”</blockquote><figcaption><b>' + esc(t.nama) + '</b>' + esc([t.peran, t.acara].filter(Boolean).join(' · ')) + '</figcaption></figure>').join('');
   }
@@ -837,7 +845,7 @@
       ['Titip identitas asli', 'Penanggung jawab menitipkan KTP, SIM, KTM, atau identitas resmi lain (asli). Langsung dikembalikan saat unit kembali.'],
       ['Jaga unit seperti milik sendiri', 'Unit dan aksesori (termasuk earpiece) jadi tanggung jawab penyewa selama masa sewa. Rusak atau hilang dikenakan biaya penggantian.'],
       ['Telat kembali, tambah sewa', 'Keterlambatan dihitung sewa tambahan sesuai tarif harian per unit.'],
-      ['Cek kondisi bareng', 'Kondisi unit diperiksa bersama saat serah terima dan pengembalian, biar sama-sama jelas.'],
+      ['Cek kondisi bareng', 'Kondisi unit diperiksa bersama saat pengambilan dan pengembalian, biar sama-sama jelas.'],
       ['Antar-jemput', 'Ongkir mulai ' + rp(og.minimal) + ', menyesuaikan jarak dari HTGO (' + rp(og.perKm) + ' / km). Sudah termasuk antar dan jemput.'],
     ];
     $('skIsi').innerHTML = S_K.map(x => '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>').join('');
