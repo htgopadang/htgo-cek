@@ -692,7 +692,7 @@
   const v = id => $(id).value;
   const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const APP_VERSI = '2026-12-02b';
+  const APP_VERSI = '2026-12-11a';
   let KEY = '';
   try { KEY = localStorage.getItem('htgo_key') || ''; } catch (e) { /* mode privat */ }
   let F = null, ED = [], ORDERS = [], DET = null, SP = null, EDK = [], EDIT = null, FILTER = 'aktif', TERAKHIR = 0, CARI = { q: '', hasil: [] };
@@ -705,21 +705,43 @@
   function statusSync(teks, kelas) { const el = $('sync'); el.className = kelas || ''; el.querySelector('span').textContent = teks; }
   function jam() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0'); }
 
+  // Aksi yang hanya membaca data: batas tunggu pendek dan boleh diulang otomatis sekali kalau koneksi putus.
+  // Aksi lain (simpan, proses, buat PDF, baca chat AI) tidak diulang otomatis supaya tidak tersimpan dobel.
+  const AKSI_BACA = /^(init|daftar|cari|agenda|info|infoBanyak|pesanWa|dataEdit|preview|aset|nomorOrder|statistikKatalog|daftarMitra|cariMitra|pengingatTahunan|pengaturanAdmin|laporanRingkas)$/;
   async function api(aksi, data, no) {
     SIBUK++; statusSync(/^(simpan|prosesDP|prosesLunas|prosesKembali|ubahOrder|buat)/.test(aksi) ? 'Menyimpan…' : 'Memperbarui…', 'jalan');
+    const baca = AKSI_BACA.test(aksi), batas = baca ? 60000 : 150000;
+    const body = JSON.stringify({ key: KEY, aksi: aksi, no: no || '', data: data === undefined ? null : data });
+    const kirim = async () => {
+      const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = ctl ? setTimeout(() => ctl.abort(), batas) : 0;
+      try {
+        const res = await fetch(API, {
+          method: 'POST', credentials: 'omit', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, signal: ctl ? ctl.signal : undefined,
+        });
+        return await res.json();   // halaman error Google (bukan JSON) -> SyntaxError
+      } finally { clearTimeout(timer); }
+    };
     try {
-      const res = await fetch(API, {
-        method: 'POST', credentials: 'omit', redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ key: KEY, aksi: aksi, no: no || '', data: data === undefined ? null : data }),
-      });
-      const j = await res.json();
+      let j;
+      try { j = await kirim(); }
+      catch (e) {
+        // koneksi putus / jawaban rusak: aksi baca dicoba sekali lagi setelah jeda singkat
+        if (!baca || !(e instanceof TypeError || e instanceof SyntaxError)) throw e;
+        await new Promise(r => setTimeout(r, 1500));
+        j = await kirim();
+      }
       if (!j.ok) throw new Error(j.error || 'Gagal');
       if (--SIBUK === 0) statusSync('Tersinkron ' + jam());
       return j.hasil;
     } catch (e) {
       if (--SIBUK === 0) statusSync(navigator.onLine === false ? 'Offline' : 'Gagal terhubung', 'gagal');
+      if (e && e.name === 'AbortError') throw new Error(baca
+        ? 'Server terlalu lama menjawab. Coba lagi sebentar.'
+        : 'Server belum menjawab setelah 2,5 menit. Prosesnya mungkin tetap berjalan: muat ulang daftar order dulu sebelum mengulang, supaya tidak dobel.');
       if (e instanceof TypeError) throw new Error('Tidak bisa terhubung ke server. Cek internet lalu coba lagi.');
+      if (e instanceof SyntaxError) throw new Error('Jawaban server tidak terbaca. Coba lagi sebentar.');
       throw e;
     }
   }
@@ -1221,7 +1243,17 @@
       pesan('HP ini tidak mendukung kirim file langsung. PDF sudah diunduh dan pesan disalin; lampirkan manual di WA.', 'warn');
     }
   }
-  function salinTeks(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(() => {}); }
+  // Salin langsung (sinkron, masih dalam ketukan) agar tetap berhasil walau menu Bagikan langsung terbuka.
+  function salinTeks(t) {
+    let ok = false;
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+      ok = document.execCommand('copy'); ta.remove();
+    } catch (e) { /* lanjut ke clipboard API */ }
+    if (!ok && navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {});
+  }
   function salin(t) { navigator.clipboard.writeText(t).then(() => pesan('Link disalin. Tempel di chat WA penyewa.')); }
 
   /* ---------- DAFTAR ---------- */
@@ -1630,10 +1662,6 @@
     if (!BATAS) return;
     const no = String(WA || '').replace(/\D/g, '').replace(/^0/, '62');
     window.open('https://wa.me/' + no + '?text=' + encodeURIComponent(BATAS.pengingat), '_blank');
-  }
-  async function salinTeks(t, b) {
-    try { await navigator.clipboard.writeText(t); const a = b.textContent; b.textContent = 'Tersalin ✓'; setTimeout(() => b.textContent = a, 1500); }
-    catch (e) { prompt('Salin pesan ini:', t); }
   }
   function pilihSumber(x) { document.querySelectorAll('#sumberSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === x)); }
   document.addEventListener('click', e => { const b = e.target.closest('#sumberSeg button'); if (b) pilihSumber(b.dataset.v); });
